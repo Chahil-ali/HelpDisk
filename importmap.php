@@ -40,11 +40,7 @@ return [
     'three/examples/jsm/controls/OrbitControls.js' => [
         'version' => '0.187.0',
     ],
-    '@fontsource-variable/inter/index.css' => [
-        'version' => '5.3.2',
-        'type' => 'css',
-    ],
-    '@fontsource-variable/jetbrains-mono/index.css' => [
+    '@fontsource-variable/instrument-sans/index.css' => [
         'version' => '5.3.1',
         'type' => 'css',
     ],

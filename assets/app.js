@@ -1,7 +1,6 @@
 // Entry point loaded on every page by importmap('app')
 import './stimulus_bootstrap.js';
-import '@fontsource-variable/inter/index.css';
-import '@fontsource-variable/jetbrains-mono/index.css';
+import '@fontsource-variable/instrument-sans/index.css';
 import './styles/app.css';
 
 // Turbo can "morph" a frame: it only changes what is different. Chart.js and the radar

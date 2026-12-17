@@ -1,68 +1,90 @@
-/* Design tokens: every color, size and speed of the app is declared here once. */
+/*
+ * Design tokens: every colour, size and speed of the app is declared here once.
+ * Theme "Service desk console": light, calm work surfaces, a deep petrol frame,
+ * and colour kept for what carries meaning (status, priority, deadline).
+ */
 :root {
-    color-scheme: dark;
+    color-scheme: light;
 
     /* Surfaces */
-    --bg: #0b1020;
-    --bg-sunken: #080c19;
-    --card: #121a2f;
-    --card-raised: #18223c;
-    --border: #1f2a44;
-    --border-strong: #32416a;
+    --bg: #f4f6f8;            /* page canvas */
+    --bg-sunken: #eef1f4;     /* wells, segmented controls */
+    --card: #ffffff;          /* panels, tables, inputs */
+    --card-raised: #f8fafb;   /* hovered rows, table heads */
+    --border: #e1e6eb;
+    --border-strong: #c9d1d9;
 
     /* Text */
-    --text: #e6ebff;
-    --muted: #8a94b8;
-    --accent: #7c5cff;
-    --accent-soft: #a895ff;
-    --danger: #ef4444;
-    --warning: #f59e0b;
-    --success: #22c55e;
+    --text: #15212b;
+    --muted: #5b6875;
+    --faint: #8a96a3;
+
+    /* Brand: petrol */
+    --accent: #0e5c66;
+    --accent-strong: #0a474f;
+    --accent-soft: #2b8590;
+    --accent-tint: #e3f0f1;
+
+    /* The frame (sidebar, phone top bar) */
+    --frame: #0d2f36;
+    --frame-raised: #154049;
+    --frame-line: rgb(255 255 255 / .1);
+    --frame-text: #e6f0f1;
+    --frame-muted: #93b3b8;
+    --frame-mark: #6ccfc6;
+
+    /* Feedback */
+    --danger: #c93535;
+    --warning: #c98a0b;
+    --success: #1f8a55;
 
     /* Priorities (class .prio-1 … .prio-4 sets --prio) */
-    --prio-basse: #22c55e;
-    --prio-moyenne: #eab308;
-    --prio-haute: #f97316;
-    --prio-urgente: #ef4444;
+    --prio-basse: #3e9b6a;
+    --prio-moyenne: #c9a20b;
+    --prio-haute: #dd6b20;
+    --prio-urgente: #d23c3c;
 
-    /* Statuses = metro stations (class .status-XXX sets --status) */
-    --status-nouveau: #38bdf8;
-    --status-en-cours: #7c5cff;
-    --status-en-attente: #f59e0b;
-    --status-resolu: #22c55e;
-    --status-ferme: #64748b;
+    /* Statuses (class .status-XXX sets --status) */
+    --status-nouveau: #2f6fdb;
+    --status-en-cours: #7a4fd0;
+    --status-en-attente: #c98a0b;
+    --status-resolu: #1f8a55;
+    --status-ferme: #7c8791;
 
-    /* The boarding pass is the only "paper" object of the interface */
-    --paper: #f4f6ff;
-    --paper-shade: #dfe4f7;
-    --ink: #141b33;
-    --ink-muted: #56608a;
+    /* Printed objects (the ticket pass) */
+    --paper: #ffffff;
+    --paper-shade: #eef1f4;
+    --ink: #15212b;
+    --ink-muted: #5b6875;
 
-    /* Typography */
-    --font: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --mono: "JetBrains Mono Variable", ui-monospace, Consolas, monospace;
+    /* Typography: one family; codes and figures use tabular numbers */
+    --font: "Instrument Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: var(--font);
     --text-xs: .75rem;
     --text-sm: .875rem;
     --text-md: 1rem;
     --text-lg: 1.25rem;
-    --text-xl: 1.75rem;
+    --text-xl: 1.875rem;
 
-    /* Shape and rhythm */
+    /* Shape: controls are tighter than panels, panels tighter than windows */
     --radius-s: 6px;
-    --radius: 12px;
-    --radius-l: 20px;
-    --sidebar: 248px;
+    --radius: 10px;
+    --radius-l: 14px;
+    --shadow-pop: 0 1px 2px rgb(16 24 40 / .06), 0 14px 36px rgb(16 24 40 / .14);
+
+    /* Rhythm and motion */
+    --sidebar: 252px;
     --ease-out: cubic-bezier(.2, .8, .2, 1);
     --ease-in-out: cubic-bezier(.65, 0, .35, 1);
 }
 
-/* One class gives a component its priority color */
+/* One class gives a component its priority colour */
 .prio-1 { --prio: var(--prio-basse); }
 .prio-2 { --prio: var(--prio-moyenne); }
 .prio-3 { --prio: var(--prio-haute); }
 .prio-4 { --prio: var(--prio-urgente); }
 
-/* One class gives a component its status color */
+/* One class gives a component its status colour */
 .status-NOUVEAU { --status: var(--status-nouveau); }
 .status-EN_COURS { --status: var(--status-en-cours); }
 .status-EN_ATTENTE { --status: var(--status-en-attente); }

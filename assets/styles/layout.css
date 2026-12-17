@@ -1,49 +1,52 @@
-/* App shell: sidebar (drawn as a metro line) + main content */
-.app { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); }
+/* App shell: a deep petrol sidebar (the frame) + the light work area */
+.app { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); min-height: 100vh; }
 
 .sidebar {
     position: sticky; top: 0; height: 100vh; overflow-y: auto;
-    display: flex; flex-direction: column; gap: 1.75rem;
-    padding: 1.5rem 1rem 1rem;
-    background: var(--bg-sunken); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 1.5rem;
+    padding: 1.25rem .85rem 1rem;
+    background: var(--frame); color: var(--frame-text);
 }
 
-.brand { display: flex; align-items: center; gap: .7rem; padding: 0 .5rem; color: var(--text); text-decoration: none; font-weight: 680; font-size: 1.1rem; letter-spacing: -.02em; }
-.brand svg { width: 30px; height: 30px; flex: none; }
+.brand { display: flex; align-items: center; gap: .65rem; padding: .25rem .5rem; color: var(--frame-text); text-decoration: none; font-weight: 640; font-size: 1.08rem; letter-spacing: -.015em; }
+.brand:hover { color: #fff; }
+.brand svg { width: 28px; height: 28px; flex: none; }
 
-/* Each link is a station: a dot on the vertical line */
-.line-nav { position: relative; }
-.line-nav::before {
-    content: ""; position: absolute; left: 19px; top: 20px; bottom: 20px; width: 4px;
-    border-radius: 4px; background: var(--border-strong);
-}
+/* Navigation: the current page gets a bright mark on its left edge */
+.line-nav { display: grid; gap: 2px; }
 .line-nav a {
-    position: relative; display: flex; align-items: center; gap: .85rem;
-    padding: .6rem .75rem .6rem .75rem; border-radius: var(--radius-s);
-    color: var(--muted); text-decoration: none; font-size: .94rem; font-weight: 520;
+    position: relative; display: flex; align-items: center; gap: .7rem;
+    min-height: 38px; padding: .45rem .7rem; border-radius: var(--radius-s);
+    color: var(--frame-muted); text-decoration: none; font-size: .935rem; font-weight: 520;
+    transition: background .15s, color .15s;
 }
+.line-nav a svg { width: 18px; height: 18px; flex: none; }
 .line-nav a::before {
-    content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%;
-    background: var(--bg-sunken); border: 4px solid var(--border-strong);
-    transition: border-color .2s, transform .2s var(--ease-out);
+    content: ""; position: absolute; left: -.85rem; top: 8px; bottom: 8px; width: 3px;
+    border-radius: 0 3px 3px 0; background: transparent;
 }
-.line-nav a:hover { color: var(--text); }
-.line-nav a:hover::before { border-color: var(--accent-soft); }
-.line-nav a[aria-current="page"] { color: var(--text); background: var(--card); }
-.line-nav a[aria-current="page"]::before { border-color: var(--accent); background: #fff; transform: scale(1.15); }
-.line-nav .count { margin-left: auto; font: 600 var(--text-xs)/1 var(--mono); color: var(--text); }
-.line-nav .sub { padding-left: 2.6rem; font-size: var(--text-sm); }
+.line-nav a:hover { color: var(--frame-text); background: rgb(255 255 255 / .05); }
+.line-nav a[aria-current="page"] { color: #fff; background: var(--frame-raised); }
+.line-nav a[aria-current="page"]::before { background: var(--frame-mark); }
+.line-nav .count {
+    margin-left: auto; min-width: 1.6rem; padding: .15rem .45rem; border-radius: 999px;
+    background: rgb(255 255 255 / .09); color: var(--frame-text);
+    font: 600 var(--text-xs)/1.2 var(--font); font-variant-numeric: tabular-nums; text-align: center;
+}
+.line-nav .sub { padding-left: 2.35rem; min-height: 32px; font-size: var(--text-sm); }
 .line-nav .sub::before { display: none; }
 
-.account { margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--border); display: flex; align-items: center; gap: .7rem; }
-.account-name { min-width: 0; flex: 1; font-size: var(--text-sm); line-height: 1.3; }
-.account-name strong { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account { margin-top: auto; padding: 1rem .35rem 0; border-top: 1px solid var(--frame-line); display: flex; align-items: center; gap: .65rem; }
+.account-name { min-width: 0; flex: 1; font-size: var(--text-sm); line-height: 1.3; color: var(--frame-muted); }
+.account-name strong { display: block; color: var(--frame-text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account .btn { color: var(--frame-muted); }
+.account .btn:hover { color: #fff; background: rgb(255 255 255 / .08); }
 
-.main { min-width: 0; padding: 2rem clamp(1rem, 3vw, 2.75rem) 4rem; }
+.main { min-width: 0; padding: 2rem clamp(1rem, 3.2vw, 3rem) 4rem; }
 
 .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 1.75rem; }
-.page-head p { margin-top: .35rem; color: var(--muted); max-width: 62ch; }
-.page-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.page-head p { margin-top: .4rem; color: var(--muted); max-width: 64ch; }
+.page-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 
 .topbar { display: none; }
 
@@ -51,15 +54,16 @@
     .app { display: block; }
     .topbar {
         position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between;
-        padding: .6rem 1rem; background: var(--bg-sunken); border-bottom: 1px solid var(--border);
+        padding: .55rem 1rem; background: var(--frame); color: var(--frame-text);
     }
+    .topbar .btn { background: transparent; border-color: var(--frame-line); color: var(--frame-text); }
     .sidebar {
         position: fixed; z-index: 50; inset: 0 auto 0 0; width: min(300px, 86vw); height: 100dvh;
         transform: translateX(-102%); visibility: hidden;
-        transition: transform .3s var(--ease-out), visibility 0s .3s;
+        transition: transform .28s var(--ease-out), visibility 0s .28s;
     }
-    .sidebar.is-open { transform: none; visibility: visible; transition: transform .3s var(--ease-out); }
-    .sidebar-veil { position: fixed; inset: 0; z-index: 40; background: rgb(4 7 16 / .7); }
+    .sidebar.is-open { transform: none; visibility: visible; transition: transform .28s var(--ease-out); }
+    .sidebar-veil { position: fixed; inset: 0; z-index: 40; background: rgb(13 47 54 / .5); }
     .main { padding-top: 1.25rem; }
 }
 @media (min-width: 901px) { .sidebar-veil { display: none; } }

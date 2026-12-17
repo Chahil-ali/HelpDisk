@@ -8,30 +8,33 @@ body {
     min-height: 100vh;
     background: var(--bg);
     color: var(--text);
-    font: 400 var(--text-md)/1.55 var(--font);
+    font: 400 var(--text-md)/1.5 var(--font);
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
 }
 
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
-h1 { font-size: var(--text-xl); font-weight: 650; letter-spacing: -.02em; }
-h2 { font-size: var(--text-lg); font-weight: 620; letter-spacing: -.01em; }
-h3 { font-size: var(--text-md); font-weight: 620; }
+h1 { font-size: var(--text-xl); font-weight: 620; letter-spacing: -.022em; }
+h2 { font-size: var(--text-lg); font-weight: 600; letter-spacing: -.012em; }
+h3 { font-size: var(--text-md); font-weight: 600; }
+p { text-wrap: pretty; }
 
-a { color: var(--accent-soft); text-underline-offset: 3px; }
-a:hover { color: var(--text); }
+a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent-strong); }
 img, svg, canvas { display: block; max-width: 100%; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 legend { padding: 0; }
 [hidden] { display: none !important; }
-::selection { background: var(--accent); color: #fff; }
+::selection { background: var(--accent-tint); color: var(--text); }
 
 :focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
 
-.mono { font-family: var(--mono); font-variant-ligatures: none; letter-spacing: -.01em; }
+/* Codes and figures (ticket references, counts, times): same family, aligned digits */
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums slashed-zero; letter-spacing: .01em; }
 .muted { color: var(--muted); }
 .small { font-size: var(--text-sm); }
 .nowrap { white-space: nowrap; }
@@ -48,12 +51,12 @@ legend { padding: 0; }
 .skip-link:focus { top: 1rem; color: #fff; }
 
 @keyframes soft-pulse {
-    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--prio, var(--danger)) 55%, transparent); }
-    60% { box-shadow: 0 0 0 7px transparent; }
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--prio, var(--danger)) 45%, transparent); }
+    60% { box-shadow: 0 0 0 6px transparent; }
 }
 @keyframes shake {
-    20%, 60% { transform: translateX(-7px); }
-    40%, 80% { transform: translateX(7px); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
 }
 
 /* People who asked their system for less motion get no big animation anywhere */
