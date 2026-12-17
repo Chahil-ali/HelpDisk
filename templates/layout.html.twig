@@ -1,0 +1,22 @@
+{# App shell used by every page once logged in #}
+{% extends 'base.html.twig' %}
+{% import '_icons.html.twig' as icons %}
+
+{% block body %}
+<a class="skip-link" href="#content">Aller au contenu</a>
+<div class="app" data-controller="sidebar" data-action="keydown.esc->sidebar#close">
+    <header class="topbar">
+        <a class="brand" href="{{ path('app_home') }}">{{ icons.logo() }} HelpDesk</a>
+        <button class="btn btn-icon" type="button" aria-expanded="false" aria-label="Menu" data-sidebar-target="toggle" data-action="sidebar#toggle">{{ icons.icon('menu') }}</button>
+    </header>
+    <div class="sidebar-veil" hidden data-sidebar-target="veil" data-action="click->sidebar#close"></div>
+    {{ include('_sidebar.html.twig') }}
+    <main class="main" id="content" tabindex="-1">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<dialog class="modal" aria-label="Fenêtre" data-controller="modal" data-action="close->modal#closed click->modal#backdrop turbo:frame-render->modal#show">
+    <turbo-frame id="modal" data-modal-target="frame"></turbo-frame>
+</dialog>
+{% endblock %}

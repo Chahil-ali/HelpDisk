@@ -1,0 +1,8 @@
+{% import '_icons.html.twig' as icons %}
+{% set route = app.current_route %}
+<aside class="sidebar" data-sidebar-target="panel">
+    <a class="brand" href="{{ path('app_home') }}">{{ icons.logo() }} HelpDesk</a>
+    <nav class="line-nav" aria-label="Navigation principale">
+        <a href="{{ path('app_home') }}" {% if route == 'app_home' %}aria-current="page"{% endif %}>Accueil</a>
+    </nav>
+</aside>
