@@ -25,4 +25,27 @@ return [
     '@hotwired/turbo' => [
         'version' => '8.0.23',
     ],
+    'chart.js' => [
+        'version' => '4.6.3',
+    ],
+    '@kurkle/color' => [
+        'version' => '0.6.6',
+    ],
+    'three' => [
+        'version' => '0.187.0',
+    ],
+    'sortablejs' => [
+        'version' => '1.15.7',
+    ],
+    'three/examples/jsm/controls/OrbitControls.js' => [
+        'version' => '0.187.0',
+    ],
+    '@fontsource-variable/inter/index.css' => [
+        'version' => '5.3.2',
+        'type' => 'css',
+    ],
+    '@fontsource-variable/jetbrains-mono/index.css' => [
+        'version' => '5.3.1',
+        'type' => 'css',
+    ],
 ];

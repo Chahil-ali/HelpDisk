@@ -1,5 +1,9 @@
 twig:
     file_name_pattern: '*.twig'
+    # All forms use our own theme (same classes as the design system)
+    form_themes: ['form/theme.html.twig']
+    date:
+        format: 'd/m/Y H:i'
 
 when@test:
     twig:
