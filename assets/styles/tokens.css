@@ -1,0 +1,70 @@
+/* Design tokens: every color, size and speed of the app is declared here once. */
+:root {
+    color-scheme: dark;
+
+    /* Surfaces */
+    --bg: #0b1020;
+    --bg-sunken: #080c19;
+    --card: #121a2f;
+    --card-raised: #18223c;
+    --border: #1f2a44;
+    --border-strong: #32416a;
+
+    /* Text */
+    --text: #e6ebff;
+    --muted: #8a94b8;
+    --accent: #7c5cff;
+    --accent-soft: #a895ff;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --success: #22c55e;
+
+    /* Priorities (class .prio-1 … .prio-4 sets --prio) */
+    --prio-basse: #22c55e;
+    --prio-moyenne: #eab308;
+    --prio-haute: #f97316;
+    --prio-urgente: #ef4444;
+
+    /* Statuses = metro stations (class .status-XXX sets --status) */
+    --status-nouveau: #38bdf8;
+    --status-en-cours: #7c5cff;
+    --status-en-attente: #f59e0b;
+    --status-resolu: #22c55e;
+    --status-ferme: #64748b;
+
+    /* The boarding pass is the only "paper" object of the interface */
+    --paper: #f4f6ff;
+    --paper-shade: #dfe4f7;
+    --ink: #141b33;
+    --ink-muted: #56608a;
+
+    /* Typography */
+    --font: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono Variable", ui-monospace, Consolas, monospace;
+    --text-xs: .75rem;
+    --text-sm: .875rem;
+    --text-md: 1rem;
+    --text-lg: 1.25rem;
+    --text-xl: 1.75rem;
+
+    /* Shape and rhythm */
+    --radius-s: 6px;
+    --radius: 12px;
+    --radius-l: 20px;
+    --sidebar: 248px;
+    --ease-out: cubic-bezier(.2, .8, .2, 1);
+    --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+}
+
+/* One class gives a component its priority color */
+.prio-1 { --prio: var(--prio-basse); }
+.prio-2 { --prio: var(--prio-moyenne); }
+.prio-3 { --prio: var(--prio-haute); }
+.prio-4 { --prio: var(--prio-urgente); }
+
+/* One class gives a component its status color */
+.status-NOUVEAU { --status: var(--status-nouveau); }
+.status-EN_COURS { --status: var(--status-en-cours); }
+.status-EN_ATTENTE { --status: var(--status-en-attente); }
+.status-RESOLU { --status: var(--status-resolu); }
+.status-FERME { --status: var(--status-ferme); }
