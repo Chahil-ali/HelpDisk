@@ -33,3 +33,38 @@ Ce fichier explique, phase par phase et avec des mots simples, ce qui a été co
 - *Fuseau horaire.* XAMPP règle PHP sur Berlin. `APP_TIMEZONE` dans `.env` remplace ce réglage pour que les heures affichées soient celles de la machine.
 - *`compose.yaml` supprimé.* Il lançait un PostgreSQL inutile : le projet utilise MySQL/MariaDB.
 - *Références visuelles.* Les liens CodePen et Dribbble refusent la lecture automatique. Je suis parti des descriptions de l'énoncé : tout le code du projet est original, aucun extrait de CodePen n'a été repris.
+
+---
+
+## Phase 2 — Base de données et règles de priorité ✅
+
+**Ce que j'ai fait**
+
+- Les 6 **entités** (une classe PHP = une table) : `User`, `Department`, `Category`, `Ticket`, `Comment`, `TicketHistory`.
+- Les 3 **enums** (listes fermées de valeurs) : `Priority`, `Status`, `HistoryAction`. Chaque valeur connaît son nom français et sa couleur.
+- La **migration** qui crée les tables.
+- Les services de calcul :
+  - `PriorityCalculator` : impact × urgence → priorité.
+  - `SlaCalculator` : date limite = date de création + délai de la priorité.
+  - `ReferenceGenerator` : numéros `HD-2026-0001`, `HD-2026-0002`…
+- Les **données de démonstration** : 5 services, 15 comptes, 60 tickets sur 30 jours.
+
+**La matrice des priorités**
+
+| Impact ↓ / Urgence → | 1 Peut attendre | 2 Gênant | 3 Bloquant |
+|---|---|---|---|
+| **1** Une personne | Basse | Basse | Moyenne |
+| **2** Un service | Basse | Moyenne | Haute |
+| **3** Toute l'entreprise | Moyenne | Haute | Urgente |
+
+**Comment tester** : `php bin/console doctrine:fixtures:load -n` puis regarder les tables dans phpMyAdmin.
+
+**Décisions prises**
+
+- *`Priority` est un enum à valeurs entières (1 à 4).* Le même nombre sert à trier en SQL et à mesurer la charge d'un technicien (URGENTE = 4 … BASSE = 1).
+- *`Status` est un vrai enum dans l'entité.* Depuis Symfony 7.4, le composant Workflow sait lire et écrire un enum : pas besoin de stocker une simple chaîne.
+- *Champ ajouté : `User.lastAssignedAt`.* Il permet de départager deux techniciens à égalité (tourniquet) sans relire tout l'historique.
+- *Champ ajouté : `Ticket.priorityOverridden`.* Il indique que le responsable a remplacé la priorité calculée.
+- *La table des utilisateurs s'appelle `app_user`*, car `user` est un mot réservé dans plusieurs bases.
+- *Vérification sur MariaDB.* MySQL n'était pas démarré sur la machine. J'ai testé les migrations sur une copie temporaire de MariaDB 10.4 (la version de XAMPP), lancée à part avec son propre dossier de données. Vos bases existantes n'ont pas été touchées.
+- *Les tests utilisent SQLite* (`var/test.db`) : rapides, et rien à démarrer.
