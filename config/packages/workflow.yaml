@@ -1,2 +1,51 @@
 framework:
-    workflows: null
+    workflows:
+        # The life of a ticket. A state machine = a ticket is in exactly one place at a time.
+        # The guards (who can do what) and the effects (dates, history) are in
+        # src/EventSubscriber/TicketWorkflowSubscriber.php
+        ticket:
+            type: state_machine
+            marking_store:
+                type: method
+                property: status # calls getStatus() / setStatus(), with the Status enum
+            supports:
+                - App\Entity\Ticket
+            initial_marking: NOUVEAU
+            places: [NOUVEAU, EN_COURS, EN_ATTENTE, RESOLU, FERME]
+            transitions:
+                start:
+                    from: NOUVEAU
+                    to: EN_COURS
+                    metadata: { label: 'Démarrer' }
+                wait:
+                    from: EN_COURS
+                    to: EN_ATTENTE
+                    metadata:
+                        label: 'Mettre en attente'
+                        requires_comment: true
+                        comment_label: 'Qu''attendez-vous ?'
+                        comment_help: 'Une pièce, une réponse de l''utilisateur, un prestataire…'
+                resume:
+                    from: EN_ATTENTE
+                    to: EN_COURS
+                    metadata: { label: 'Reprendre' }
+                resolve:
+                    from: EN_COURS
+                    to: RESOLU
+                    metadata:
+                        label: 'Résoudre'
+                        requires_comment: true
+                        comment_label: 'Comment le problème a-t-il été résolu ?'
+                        comment_help: 'L''employé lira ce message pour confirmer la résolution.'
+                reopen:
+                    from: RESOLU
+                    to: EN_COURS
+                    metadata:
+                        label: 'Rouvrir'
+                        requires_comment: true
+                        comment_label: 'Qu''est-ce qui ne fonctionne toujours pas ?'
+                        comment_help: 'Le technicien reprendra le ticket avec ces informations.'
+                close:
+                    from: RESOLU
+                    to: FERME
+                    metadata: { label: 'Confirmer et fermer' }

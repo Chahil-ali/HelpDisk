@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Ticket;
+use App\Enum\Status;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -28,5 +29,36 @@ class TicketRepository extends ServiceEntityRepository
             ->getQuery()->getOneOrNullResult();
 
         return $row['reference'] ?? null;
+    }
+
+    /** @return list<Ticket> NOUVEAU tickets without technician, the most urgent first */
+    public function findUnassigned(?int $limit = null): array
+    {
+        return $this->createQueryBuilder('t')
+            ->where('t.status = :new')
+            ->andWhere('t.assignedTo IS NULL')
+            ->setParameter('new', Status::NOUVEAU)
+            ->orderBy('t.priority', 'DESC')
+            ->addOrderBy('t.dueAt', 'ASC')
+            ->setMaxResults($limit)
+            ->getQuery()->getResult();
+    }
+
+    /**
+     * Workload = sum of the priorities (1 to 4) of the open tickets.
+     *
+     * @return array<int, int> technician id => workload
+     */
+    public function workloadByTechnician(): array
+    {
+        $rows = $this->createQueryBuilder('t')
+            ->select('IDENTITY(t.assignedTo) AS technician', 'SUM(t.priority) AS workload')
+            ->where('t.assignedTo IS NOT NULL')
+            ->andWhere('t.status IN (:open)')
+            ->setParameter('open', Status::open())
+            ->groupBy('t.assignedTo')
+            ->getQuery()->getArrayResult();
+
+        return array_map('intval', array_column($rows, 'workload', 'technician'));
     }
 }
