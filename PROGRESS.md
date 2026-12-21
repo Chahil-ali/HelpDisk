@@ -175,3 +175,40 @@ Ce fichier explique, phase par phase et avec des mots simples, ce qui a été co
 - *CSV avec `;` et marque UTF-8* : il s'ouvre directement dans un Excel français.
 - *Protection contre les formules* : un titre qui commence par `=` est exporté comme du texte, sinon Excel pourrait l'exécuter.
 - *Valeur inconnue dans l'adresse* : elle est ignorée, la page ne plante pas.
+
+---
+
+## Phase 6 — La ligne de métro ✅
+
+**Ce que j'ai fait**
+
+- `/metro` : 5 stations reliées par une ligne en SVG. Chaque ticket est un wagon (référence, titre, couleur de priorité, initiales du technicien, lampe rouge si en retard).
+- On glisse un wagon d'une station à l'autre. Les quais possibles s'allument pendant le geste.
+- Si le déplacement est interdit, le wagon revient, tremble, et un message explique pourquoi.
+- Si un commentaire est obligatoire (mise en attente, résolution), la fenêtre de commentaire s'ouvre d'abord.
+- « Lignes par technicien » : une ligne à la couleur de chaque technicien, avec sa charge. Le responsable dépose un ticket sur une ligne pour l'assigner.
+- Animation d'assignation automatique : le wagon se lève, une lumière passe sur les techniciens, les barres de charge se remplissent, l'avatar choisi brille et le wagon vole vers lui.
+
+**Fichiers importants**
+
+- `src/Service/MetroBoard.php` : range les tickets par station ou par technicien.
+- `assets/controllers/metro_controller.js` : glisser-déposer (SortableJS).
+- `assets/lib/auto_assign_animation.js` : l'animation (Web Animations API, sans bibliothèque).
+- `assets/controllers/live_controller.js` : recharge le tableau toutes les 30 secondes.
+
+**Comment ça marche**
+
+Le JavaScript ne décide de rien. Il appelle la même route que les boutons (`/tickets/{id}/transition/...`), et c'est le *workflow* Symfony qui accepte ou refuse. Impossible donc de tricher en modifiant la page.
+
+**Comment tester**
+
+1. Responsable → `/metro` : glisser un ticket « Nouveau » vers « Résolu » (refusé), puis vers « En cours ».
+2. Cliquer sur l'éclair d'un wagon, puis sur « Assigner tous les nouveaux tickets ».
+3. Au clavier : `Tab` jusqu'aux trois points d'un wagon, puis `Entrée` (les mêmes actions, sans souris).
+
+**Décisions prises**
+
+- *L'ordre des wagons est fixe* (priorité, puis délai) : sur un quai, le plus urgent est toujours devant.
+- *La station « Fermé » montre les 8 derniers tickets* avec un lien vers la liste complète.
+- *Le menu d'un wagon est chargé quand on l'ouvre* : la page est beaucoup plus rapide.
+- *`php.ini` à la racine* : lu par `symfony serve` pour ce projet seulement. Il active OPcache, et une page passe d'environ 0,7 s à 0,26 s sur cet ordinateur.

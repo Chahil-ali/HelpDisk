@@ -6,9 +6,9 @@ use App\Entity\Ticket;
 use App\Entity\User;
 use App\Enum\Status;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
-use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
+use Symfony\Component\Security\Core\Role\RoleHierarchyInterface;
 
 /**
  * Every "who can do what on this ticket" rule is here.
@@ -32,7 +32,7 @@ final class TicketVoter extends Voter
 
     private const ATTRIBUTES = [self::VIEW, self::EDIT, self::COMMENT, self::ASSIGN, self::TAKE, self::TRANSITION, self::CONFIRM];
 
-    public function __construct(private readonly AccessDecisionManagerInterface $accessDecisionManager)
+    public function __construct(private readonly RoleHierarchyInterface $roleHierarchy)
     {
     }
 
@@ -48,8 +48,9 @@ final class TicketVoter extends Voter
             return false;
         }
 
-        $isAdmin = $this->accessDecisionManager->decide($token, [User::ROLE_ADMIN]);
-        $isTech = $this->accessDecisionManager->decide($token, [User::ROLE_TECH]);
+        $roles = $this->roleHierarchy->getReachableRoleNames($token->getRoleNames());
+        $isAdmin = \in_array(User::ROLE_ADMIN, $roles, true);
+        $isTech = \in_array(User::ROLE_TECH, $roles, true);
         $isCreator = $subject->getCreatedBy() === $user;
         // A technician works on their own tickets and on those nobody has taken yet
         $isInTechScope = $isTech && (null === $subject->getAssignedTo() || $subject->getAssignedTo() === $user);
