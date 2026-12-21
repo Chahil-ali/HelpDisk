@@ -1,0 +1,87 @@
+{% extends 'layout.html.twig' %}
+{% import '_icons.html.twig' as icons %}
+{% set is_staff = is_granted('ROLE_TECH') %}
+{% block title %}{{ is_staff ? 'Tous les tickets' : 'Mes tickets' }} – HelpDesk{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <div>
+        <h1>{{ is_staff ? 'Tous les tickets' : 'Mes tickets' }}</h1>
+        {% if is_staff and not is_granted('ROLE_ADMIN') %}<p>Vos tickets et ceux que personne n’a encore pris.</p>{% endif %}
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-primary" href="{{ path('app_ticket_new') }}">{{ icons.icon('plus') }} Nouveau ticket</a>
+    </div>
+</header>
+
+{{ form_start(form, {attr: {class: 'filters', 'data-controller': 'filter-form', 'data-action': 'input->filter-form#submitSoon change->filter-form#submitNow', 'data-turbo-frame': 'tickets', 'data-turbo-action': 'advance'}}) }}
+    <div class="wide">{{ form_row(form.q) }}</div>
+    {{ form_row(form.status) }}
+    {{ form_row(form.priority) }}
+    {% if is_staff %}{{ form_row(form.technician) }}{% else %}{% do form.technician.setRendered %}{% endif %}
+    {{ form_row(form.category) }}
+    {{ form_row(form.department) }}
+    {{ form_row(form.from) }}
+    {{ form_row(form.to) }}
+    <div class="filters-check">{{ form_row(form.overdue) }}</div>
+    <div class="row">
+        {# Without JavaScript this button applies the filters #}
+        <button class="btn btn-small" type="submit" data-filter-form-target="button">Filtrer</button>
+        <a class="btn btn-ghost btn-small" href="{{ path('app_ticket_index') }}">Effacer</a>
+    </div>
+{{ form_end(form) }}
+
+<turbo-frame id="tickets" target="_top">
+    <div class="list-head">
+        <p><strong>{{ pagination.totalItemCount }}</strong> ticket{{ pagination.totalItemCount > 1 ? 's' }}</p>
+        <a class="btn btn-small" href="{{ path('app_ticket_export', app.request.query.all) }}" data-turbo="false">{{ icons.icon('download') }} Exporter en CSV</a>
+    </div>
+
+    {% if pagination.totalItemCount == 0 %}
+        <div class="card empty">
+            {{ include('components/_empty_track.html.twig') }}
+            {% if app.request.query.count %}
+                <strong>Aucun ticket ne correspond à ces filtres</strong>
+                <p>Élargissez la recherche ou effacez les filtres.</p>
+                <a class="btn" href="{{ path('app_ticket_index') }}">Effacer les filtres</a>
+            {% else %}
+                <strong>Aucun ticket pour l’instant</strong>
+                <p>Un problème avec votre matériel ou un logiciel&nbsp;? Décrivez-le en une minute.</p>
+                <a class="btn btn-primary" href="{{ path('app_ticket_new') }}">Créer un ticket</a>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        {% for label, field in {'Référence': 't.reference', 'Titre': 't.title', 'Priorité': 't.priority', 'Statut': 't.status', 'Catégorie': 'category.name', 'Service': 'department.name', 'Technicien': 'technician.firstName', 'Créé': 't.createdAt', 'Délai': 't.dueAt'} %}
+                            <th scope="col">{{ knp_pagination_sortable(pagination, label, field) }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                {% for ticket in pagination %}
+                    <tr>
+                        <td class="mono nowrap">{{ ticket.reference }}</td>
+                        <td class="cell-title"><a href="{{ path('app_ticket_show', {id: ticket.id}) }}">{{ ticket.title }}</a></td>
+                        <td><span class="tag tag-prio prio-{{ ticket.priority.value }}">{{ ticket.priority.label }}</span></td>
+                        <td><span class="tag tag-status status-{{ ticket.status.value }}">{{ ticket.status.label }}</span></td>
+                        <td>{{ ticket.category.name }}</td>
+                        <td>{{ ticket.department.name }}</td>
+                        <td class="nowrap">
+                            {% if ticket.assignedTo %}
+                                <span class="person"><span class="avatar" style="--avatar: {{ ticket.assignedTo.avatarColor }}" aria-hidden="true">{{ ticket.assignedTo.initials }}</span>{{ ticket.assignedTo.firstName }}</span>
+                            {% else %}<span class="muted">Non assigné</span>{% endif %}
+                        </td>
+                        <td class="nowrap muted" title="{{ ticket.createdAt|date_fr }}">{{ ticket.createdAt|ago }}</td>
+                        <td><span class="sla{{ ticket.isOverdue ? ' is-late' }}{{ ticket.resolvedAt ? ' is-met' }}">{{ sla_text(ticket) }}</span></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {{ knp_pagination_render(pagination) }}
+    {% endif %}
+</turbo-frame>
+{% endblock %}

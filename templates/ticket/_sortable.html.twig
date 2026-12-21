@@ -1,0 +1,1 @@
+<a href="{{ options.href }}" data-turbo-frame="tickets" data-turbo-action="advance"{% if sorted %} class="is-sorted" aria-label="{{ title }}, tri {{ direction == 'asc' ? 'croissant' : 'décroissant' }}"{% endif %}>{{ title }}{% if sorted %} <span aria-hidden="true">{{ direction == 'asc' ? '↑' : '↓' }}</span>{% endif %}</a>
