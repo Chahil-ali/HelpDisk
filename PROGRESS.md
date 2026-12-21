@@ -150,3 +150,28 @@ Ce fichier explique, phase par phase et avec des mots simples, ce qui a été co
 - *« Prendre en charge » assigne sans démarrer.* Le technicien clique ensuite sur « Démarrer » : l'heure de première réponse est exacte.
 - *Tout marche sans JavaScript* : chaque bouton est un vrai formulaire.
 - *Une page de modification* a été ajoutée. Une priorité imposée par le responsable n'est pas écrasée.
+
+---
+
+## Phase 5 — Tableau classique, filtres et export CSV ✅
+
+**Ce que j'ai fait**
+
+- Page « Tous les tickets » (« Mes tickets » pour un employé) : tableau paginé, 9 colonnes triables.
+- Filtres : recherche, statut, priorité, technicien, catégorie, service, dates, retard. Ils s'appliquent tout seuls pendant la saisie.
+- Export CSV de la liste **filtrée**, dans le même ordre qu'à l'écran.
+
+**Comment ça marche**
+
+- Les filtres sont dans l'adresse (`/tickets?priority=4&overdue=1`). On peut donc copier le lien ou revenir en arrière.
+- `TicketRepository::visibleTo()` applique les droits directement en SQL : un employé ne reçoit jamais les tickets des autres.
+- Les relations (catégorie, service, technicien) sont chargées dans la même requête : pas de problème « N+1 ».
+- Seul le tableau est rechargé, grâce à un Turbo Frame.
+
+**Comment tester** : `/tickets`, taper « imprimante », choisir un statut, cliquer sur un titre de colonne, exporter.
+
+**Décisions prises**
+
+- *CSV avec `;` et marque UTF-8* : il s'ouvre directement dans un Excel français.
+- *Protection contre les formules* : un titre qui commence par `=` est exporté comme du texte, sinon Excel pourrait l'exécuter.
+- *Valeur inconnue dans l'adresse* : elle est ignorée, la page ne plante pas.
