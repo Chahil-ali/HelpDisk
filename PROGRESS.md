@@ -324,3 +324,27 @@ Le JavaScript ne décide de rien. Il appelle la même route que les boutons (`/t
 - Les problèmes fréquents et leurs solutions
 
 **Décision prise** : le README explique *comment utiliser* le projet, et ce fichier explique *comment il a été construit*.
+
+---
+
+## Phase 11 — Mises à jour en direct ✅
+
+**Ce que j'ai fait**
+
+- Par défaut : la ligne de métro, le tableau de bord et le bâtiment se rafraîchissent toutes les 30 secondes.
+- En option : avec un serveur Mercure, le changement d'un collègue apparaît tout de suite. Le README explique comment l'activer.
+
+**Fichiers importants**
+
+- `src/Mercure/LiveUpdates.php` : après chaque changement, envoie un message « quelque chose a changé ».
+- `src/Mercure/HubToken.php` : la clé d'accès signée que Mercure demande.
+- `assets/controllers/live_source_controller.js` : écoute Mercure, ou utilise la minuterie.
+
+**Décisions prises**
+
+- *J'utilise `symfony/mercure` et pas `symfony/mercure-bundle`* : le bundle a besoin de l'extension PHP `sodium`, qui n'est pas activée dans XAMPP. `composer install` aurait échoué. La seule partie manquante, la clé signée, tient en quelques lignes.
+- *Le message ne contient aucune donnée* : un employé ne peut donc rien apprendre sur les tickets des autres.
+- *Un seul message par action*, même si dix tickets sont assignés en même temps.
+- *Une panne de Mercure ne bloque jamais le travail* : le ticket est déjà enregistré. C'est vérifié par un test.
+
+**Ce qui a été vérifié, et ce qui ne l'a pas été** : j'ai testé avec deux navigateurs et un petit serveur que j'ai écrit pour imiter Mercure (même format de messages, clé contrôlée). Je n'ai pas lancé le vrai serveur Mercure. Si vous voulez le montrer pendant la présentation, essayez-le avant.

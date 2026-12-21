@@ -100,6 +100,7 @@ Le mot de passe est `password` pour tous. En développement, la page de connexio
 - Liste avec recherche, filtres, tri et pages
 - Tableau de bord : chiffres, graphiques, charge de l'équipe, radar des retards
 - Bâtiment 3D et plan 2D
+- Mise à jour automatique toutes les 30 secondes, ou instantanée avec Mercure
 
 **Assignation automatique** (`src/Service/AutoAssigner.php`)
 
@@ -233,7 +234,30 @@ Les tests utilisent une base SQLite séparée : ils ne touchent jamais vos donn�
 
 ---
 
-## 7. Problèmes fréquents
+## 7. Mises à jour instantanées (facultatif)
+
+Sans rien faire, la ligne de métro, le tableau de bord et le bâtiment se mettent à jour **toutes les 30 secondes**.
+
+Avec un serveur [Mercure](https://mercure.rocks), les changements des autres apparaissent **tout de suite**. Le plus simple est Docker :
+
+```bash
+docker run --rm -p 3000:80 -e SERVER_NAME=":80" -e MERCURE_PUBLISHER_JWT_KEY="une-longue-cle-secrete-de-32-caracteres" -e MERCURE_SUBSCRIBER_JWT_KEY="une-longue-cle-secrete-de-32-caracteres" dunglas/mercure:v0 caddy run --config /etc/caddy/dev.Caddyfile
+```
+
+Puis, dans `.env.local` :
+
+```dotenv
+MERCURE_URL=http://127.0.0.1:3000/.well-known/mercure
+MERCURE_JWT_SECRET=une-longue-cle-secrete-de-32-caracteres
+```
+
+- La clé doit être la même des deux côtés. Gardez la version `v0` : la version 1 utilise un autre format de clé.
+- Le message envoyé dit seulement « quelque chose a changé ». Chaque page redemande ensuite à Symfony ce que son utilisateur a le droit de voir.
+- Si Mercure s'arrête, l'application continue et revient aux 30 secondes.
+
+---
+
+## 8. Problèmes fréquents
 
 | Problème | Solution |
 |---|---|
