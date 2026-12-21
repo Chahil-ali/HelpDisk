@@ -16,7 +16,7 @@
     </main>
 </div>
 
-<div data-controller="live-source" hidden></div>
+<div {{ stimulus_controller('live-source', {hub: mercure_hub}) }} hidden></div>
 <dialog class="modal" aria-label="Fenêtre" data-controller="modal" data-action="close->modal#closed click->modal#backdrop turbo:frame-render->modal#show">
     <turbo-frame id="modal" data-modal-target="frame"></turbo-frame>
 </dialog>

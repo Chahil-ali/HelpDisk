@@ -4,6 +4,8 @@ twig:
     form_themes: ['form/theme.html.twig']
     date:
         format: 'd/m/Y H:i'
+    globals:
+        mercure_hub: '%env(MERCURE_URL)%' # empty = no hub
 
 when@test:
     twig:
