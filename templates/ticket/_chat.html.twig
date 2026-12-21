@@ -1,0 +1,31 @@
+{% import '_icons.html.twig' as icons %}
+{# Comment thread: the employee on the left, the support team on the right #}
+{% set visible = ticket.comments|filter(c => is_staff or not c.isInternal) %}
+<ol class="thread" data-controller="thread" tabindex="0" aria-label="Messages du ticket">
+    {% for comment in visible %}
+        {% set from_support = comment.author != ticket.createdBy %}
+        <li class="bubble-row{{ from_support ? ' is-support' }}{{ comment.isInternal ? ' is-internal' }}">
+            <span class="avatar" style="--avatar: {{ comment.author.avatarColor }}" aria-hidden="true">{{ comment.author.initials }}</span>
+            <div class="bubble">
+                <p class="bubble-head"><strong>{{ comment.author.fullName }}</strong>{% if comment.isInternal %} <span>note interne 🔒</span>{% endif %}</p>
+                <p>{{ comment.content|nl2br }}</p>
+                <time datetime="{{ comment.createdAt|date('c') }}" title="{{ comment.createdAt|date_fr }}">{{ comment.createdAt|ago }}</time>
+            </div>
+        </li>
+    {% else %}
+        <li class="empty-inline">Aucun message pour l’instant. Posez une question ou donnez un détail utile.</li>
+    {% endfor %}
+</ol>
+
+{% if is_granted('COMMENT', ticket) %}
+    {{ form_start(comment_form, {attr: {class: 'reply', 'data-controller': 'reply'}}) }}
+        <label class="sr-only" for="{{ comment_form.content.vars.id }}">{{ comment_form.content.vars.label }}</label>
+        {{ form_widget(comment_form.content, {attr: {'data-action': 'input->reply#grow keydown.ctrl+enter->reply#send'}}) }}
+        <div class="reply-foot">
+            {% if comment_form.isInternal is defined %}
+                <span class="check small">{{ form_widget(comment_form.isInternal, {attr: {'data-reply-target': 'internal', 'data-action': 'reply#mark'}}) }}{{ form_label(comment_form.isInternal) }}</span>
+            {% endif %}
+            <button class="btn btn-primary btn-small" type="submit">{{ icons.icon('send') }} Envoyer</button>
+        </div>
+    {{ form_end(comment_form) }}
+{% endif %}

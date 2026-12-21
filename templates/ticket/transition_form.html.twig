@@ -1,0 +1,21 @@
+{# Comment asked before a transition. Works in the modal and as a plain page without JavaScript. #}
+{% extends app.request.headers.has('Turbo-Frame') ? 'frame.html.twig' : 'layout.html.twig' %}
+{% block title %}{{ label }} – {{ ticket.reference }}{% endblock %}
+{% block content %}
+<turbo-frame id="modal">
+    <form class="modal-body" method="post" action="{{ path('app_ticket_transition', {id: ticket.id, transition: transition}) }}" data-turbo-frame="_top" data-transition-form>
+        <h2>{{ label }}</h2>
+        <p class="muted"><span class="mono">{{ ticket.reference }}</span> {{ ticket.title }}</p>
+        <div class="field">
+            <label for="transition-comment">{{ comment_label }}</label>
+            <textarea class="textarea" id="transition-comment" name="comment" rows="4" maxlength="3000" {{ required ? 'required' }} autofocus></textarea>
+            {% if comment_help %}<p class="help">{{ comment_help }}</p>{% endif %}
+        </div>
+        <input type="hidden" name="_token" value="{{ csrf_token('ticket-action') }}">
+        <div class="row">
+            <button class="btn btn-primary" type="submit">{{ label }}</button>
+            <button class="btn btn-ghost" type="button" data-action="modal#close">Annuler</button>
+        </div>
+    </form>
+</turbo-frame>
+{% endblock %}

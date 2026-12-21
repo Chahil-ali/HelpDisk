@@ -1,0 +1,117 @@
+/* The boarding pass: a printed ticket lying on the light canvas.
+   Two pieces side by side (.pass-main and .pass-stub) share a perforated edge. */
+.pass {
+    --notch: 13px;
+    container-type: inline-size;
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr) clamp(120px, 20%, 190px);
+    color: var(--ink); filter: drop-shadow(0 1px 1px rgb(16 24 40 / .08)) drop-shadow(0 12px 24px rgb(16 24 40 / .12));
+}
+.pass-main, .pass-stub { position: relative; background: var(--paper); }
+.pass-main {
+    border-radius: 18px 0 0 18px;
+    /* Half circles cut out of both right corners */
+    mask: radial-gradient(circle var(--notch) at 100% 0, transparent 97%, #000) top / 100% 51% no-repeat,
+          radial-gradient(circle var(--notch) at 100% 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+}
+.pass-stub {
+    display: flex; flex-direction: column; gap: .55rem; padding: 0 1.1rem 1.1rem 1.4rem;
+    border-radius: 0 18px 18px 0;
+    mask: radial-gradient(circle var(--notch) at 0 0, transparent 97%, #000) top / 100% 51% no-repeat,
+          radial-gradient(circle var(--notch) at 0 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+}
+/* The perforation */
+.pass-stub::before {
+    content: ""; position: absolute; left: -1.5px; top: 22px; bottom: 22px; width: 3px;
+    background: radial-gradient(circle, var(--border-strong) 1.4px, transparent 1.7px) center top / 3px 9px repeat-y;
+}
+
+.pass-band, .pass-stub-band { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; padding: 0 1.5rem; background: var(--prio); color: #fff; font-weight: 600; font-size: var(--text-sm); border-radius: 18px 0 0 0; }
+/* Dark ink on the lighter priority colours keeps the text readable */
+.pass.prio-1 .pass-band, .pass.prio-2 .pass-band, .pass.prio-3 .pass-band { color: var(--ink); }
+.pass.prio-4 .pass-band { background: var(--prio-urgente); }
+.pass.prio-4 .pass-stub-band { background: var(--prio-urgente); }
+.pass-stub-band { margin: 0 -1.1rem .35rem -1.4rem; padding: 0; border-radius: 0 18px 0 0; flex: none; }
+.pass-priority { font-weight: 700; white-space: nowrap; }
+
+.pass-body { display: flex; gap: 1.75rem; justify-content: space-between; padding: 1.25rem 1.75rem 1.5rem 1.5rem; }
+.pass-info { flex: 1; min-width: 0; }
+.pass-main .pass-reference { font-size: clamp(1.5rem, 5.2cqw, 2.6rem); font-weight: 700; letter-spacing: -.04em; line-height: 1.1; }
+.pass-title { margin-top: .3rem; font-size: 1.12rem; font-weight: 580; letter-spacing: -.01em; line-height: 1.35; overflow-wrap: anywhere; }
+.pass-label, .pass-details dt { color: var(--ink-muted); font-size: .78rem; font-weight: 500; line-height: 1.3; }
+
+.pass-route { display: grid; grid-template-columns: auto minmax(40px, 1fr) auto; align-items: center; gap: 1rem; margin: 1.1rem 0; font-size: .88rem; }
+.pass-route > div { display: grid; }
+.pass-route > div:last-child { text-align: right; }
+.pass-code { font-family: var(--mono); font-size: 2rem; font-weight: 700; line-height: 1.05; letter-spacing: -.03em; }
+.pass-track { width: 100%; height: 24px; overflow: visible; }
+.pass-track path { stroke: var(--status, var(--accent)); stroke-width: 5; stroke-linecap: round; }
+.pass-route { --dot: 13px; }
+.pass-route > svg { background: radial-gradient(circle, #fff 4px, var(--status, var(--accent)) 4.5px 8px, transparent 8.5px) center / 20px 20px no-repeat; }
+
+.pass-details { display: flex; flex-wrap: wrap; gap: .75rem 2rem; padding-top: .9rem; border-top: 1px solid var(--border); }
+.pass-details dd { font-weight: 620; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.pass-details .is-late { color: var(--danger); }
+
+.pass-qr { flex: none; align-self: center; width: clamp(92px, 17cqw, 148px); padding: 6px; border-radius: 8px; }
+.pass-qr svg { width: 100%; height: auto; }
+.pass-qr:focus-visible { outline-color: var(--accent); }
+
+.pass-stub .pass-reference { font-size: 1.02rem; font-weight: 700; }
+.pass-stub p:not(.pass-reference) { display: grid; }
+.pass-stub strong { font-family: var(--mono); font-size: 1.25rem; line-height: 1.15; }
+.pass-barcode {
+    margin-top: auto; height: 42px;
+    background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 5px, var(--ink) 5px 6px, transparent 6px 8px, var(--ink) 8px 12px, transparent 12px 15px);
+}
+
+/* Solved ticket: the stub is detached and a stamp covers the pass */
+.pass.is-torn .pass-stub { transform: translate(16px, 6px) rotate(3.5deg); transform-origin: 0 100%; }
+.pass-stamp {
+    position: absolute; left: 34%; top: 41%; margin: 0; padding: .3rem 1rem;
+    border: 5px double currentColor; border-radius: 10px; color: var(--success);
+    font: 800 clamp(1.3rem, 5cqw, 2.4rem)/1.1 var(--mono); letter-spacing: .04em;
+    transform: rotate(-12deg); opacity: .82; mix-blend-mode: multiply; pointer-events: none;
+}
+.status-FERME .pass-stamp { color: var(--status-ferme); }
+
+/* Played once, right after the resolution */
+.pass.is-tearing .pass-stub { animation: tear-off 1.1s var(--ease-in-out) both; }
+.pass.is-tearing .pass-stamp { animation: stamp .45s .95s cubic-bezier(.3, 0, .2, 1) both; }
+.pass.is-tearing .pass-main { animation: stamped .25s 1.15s; }
+@keyframes tear-off {
+    0% { transform: none; }
+    /* The paper resists at the top, gives way, then drops */
+    25% { transform: rotate(2deg) translateX(1px); }
+    40% { transform: rotate(1.4deg) translateX(2px); }
+    75% { transform: translate(34px, 16px) rotate(11deg); }
+    100% { transform: translate(16px, 6px) rotate(3.5deg); }
+}
+@keyframes stamp {
+    from { opacity: 0; transform: rotate(-24deg) scale(3); }
+    70% { opacity: 1; transform: rotate(-11deg) scale(.94); }
+    to { opacity: .82; transform: rotate(-12deg); }
+}
+@keyframes stamped { 50% { transform: translateY(3px); } }
+
+/* Narrow: the stub moves under the pass, the perforation becomes horizontal */
+@container (max-width: 540px) {
+    .pass-body { flex-direction: column; gap: 1rem; }
+    .pass-qr { align-self: flex-start; margin-left: -6px; }
+    .pass-route { gap: .6rem; }
+    .pass-code { font-size: 1.6rem; }
+}
+@media (max-width: 620px) {
+    .pass { grid-template-columns: 1fr; }
+    .pass-main { border-radius: 18px 18px 0 0; mask: radial-gradient(circle var(--notch) at 0 100%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle var(--notch) at 100% 100%, transparent 97%, #000) right / 51% 100% no-repeat; }
+    .pass-band { border-radius: 18px 18px 0 0; padding-inline: 1.1rem; }
+    .pass-body { padding: 1.1rem; }
+    .pass-stub {
+        flex-direction: row; align-items: center; justify-content: space-between; padding: 1rem 1.1rem; border-radius: 0 0 18px 18px;
+        mask: radial-gradient(circle var(--notch) at 0 0, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle var(--notch) at 100% 0, transparent 97%, #000) right / 51% 100% no-repeat;
+    }
+    .pass-stub-band { display: none; }
+    .pass-stub::before { left: 22px; right: 22px; top: -1.5px; bottom: auto; width: auto; height: 3px; background: radial-gradient(circle, var(--border-strong) 1.4px, transparent 1.7px) left center / 9px 3px repeat-x; }
+    .pass-barcode { margin: 0; width: 70px; height: 34px; }
+    .pass.is-torn .pass-stub { transform: translate(5px, 12px) rotate(2deg); }
+    .pass-stamp { left: auto; right: 8%; top: 62%; }
+}

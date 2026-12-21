@@ -1,0 +1,57 @@
+{#
+  The boarding pass of a ticket.
+  - ticket: the Ticket
+  - tearing (optional): true plays the tear-off animation once, right after the resolution
+#}
+{% set status = ticket.status.value %}
+{% set solved = status in ['RESOLU', 'FERME'] %}
+<article class="pass prio-{{ ticket.priority.value }} status-{{ status }}{{ solved ? ' is-torn' }}{{ tearing|default(false) ? ' is-tearing' }}" aria-label="Ticket {{ ticket.reference }}">
+    <div class="pass-main">
+        <header class="pass-band">
+            <span>Carte d’embarquement</span>
+            <span class="pass-priority">Priorité {{ ticket.priority.label|lower }}</span>
+        </header>
+
+        <div class="pass-body">
+            <div class="pass-info">
+                <p class="pass-reference mono">{{ ticket.reference }}</p>
+                <h1 class="pass-title">{{ ticket.title }}</h1>
+
+                <div class="pass-route">
+                    <div>
+                        <span class="pass-label">De</span>
+                        <span class="pass-code">{{ ticket.department.name|slice(0, 3)|upper }}</span>
+                        <span>{{ ticket.department.name }}, bureau {{ ticket.deskNumber }}</span>
+                    </div>
+                    <svg class="pass-track" viewBox="0 0 120 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 12h112" vector-effect="non-scaling-stroke"/></svg>
+                    <div>
+                        <span class="pass-label">Vers</span>
+                        <span class="pass-code">{{ ticket.assignedTo ? ticket.assignedTo.initials : '···' }}</span>
+                        <span>{{ ticket.assignedTo ? ticket.assignedTo.fullName : 'Aucun technicien' }}</span>
+                    </div>
+                </div>
+
+                <dl class="pass-details">
+                    <div><dt>Statut</dt><dd>{{ ticket.status.label }}</dd></div>
+                    <div><dt>Créé le</dt><dd>{{ ticket.createdAt|date_fr }}</dd></div>
+                    <div><dt>Catégorie</dt><dd>{{ ticket.category.name }}</dd></div>
+                    <div>
+                        <dt>Délai</dt>
+                        <dd class="{{ ticket.isOverdue ? 'is-late' }}"
+                            {% if ticket.status.isOpen and ticket.dueAt %}{{ stimulus_controller('countdown', {due: ticket.dueAt.timestamp, lateClass: 'is-late'}) }}{% endif %}>{{ sla_text(ticket) }}</dd>
+                    </div>
+                </dl>
+            </div>
+            <a class="pass-qr" href="{{ url('app_ticket_show', {id: ticket.id}) }}" data-turbo-frame="_top" aria-label="Lien vers le ticket {{ ticket.reference }}">{{ qr_code(url('app_ticket_show', {id: ticket.id})) }}</a>
+        </div>
+        {% if solved %}<p class="pass-stamp" aria-hidden="true">{{ status == 'FERME' ? 'CLÔTURÉ' : 'RÉSOLU' }}</p>{% endif %}
+    </div>
+
+    <div class="pass-stub" aria-hidden="true">
+        <span class="pass-stub-band"></span>
+        <p class="pass-reference mono">{{ ticket.reference }}</p>
+        <p><span class="pass-label">Étage</span><strong>{{ ticket.department.floor == 0 ? 'RDC' : ticket.department.floor }}</strong></p>
+        <p><span class="pass-label">Bureau</span><strong>{{ ticket.deskNumber }}</strong></p>
+        <span class="pass-barcode"></span>
+    </div>
+</article>

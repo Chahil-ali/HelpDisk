@@ -1,1 +1,53 @@
-{# Custom form theme, see phase 4 #}{% use "form_div_layout.html.twig" %}
+{# Our form theme: standard Symfony blocks + the classes of the design system #}
+{% use 'form_div_layout.html.twig' %}
+
+{% block form_row %}
+    {%- set group = expanded|default(false) -%}
+    <{{ group ? 'fieldset' : 'div' }} class="field{{ not valid ? ' has-error' }}">
+        {%- if group -%}<legend>{{ label }}</legend>{%- else -%}{{ form_label(form) }}{%- endif -%}
+        {{- form_widget(form) -}}
+        {{- form_help(form) -}}
+        {{- form_errors(form) -}}
+    </{{ group ? 'fieldset' : 'div' }}>
+{% endblock %}
+
+{% block checkbox_row %}
+    <div class="field{{ not valid ? ' has-error' }}">
+        <span class="check">{{ form_widget(form) }}{{ form_label(form) }}</span>
+        {{- form_help(form) -}}
+        {{- form_errors(form) -}}
+    </div>
+{% endblock %}
+
+{% block form_widget_simple %}
+    {%- if type|default('text') != 'hidden' -%}
+        {%- set attr = attr|merge({class: (attr.class|default('') ~ ' input')|trim}) -%}
+    {%- endif -%}
+    {{- parent() -}}
+{% endblock %}
+
+{% block textarea_widget %}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' textarea')|trim}) -%}
+    {{- parent() -}}
+{% endblock %}
+
+{% block choice_widget_collapsed %}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' select')|trim}) -%}
+    {{- parent() -}}
+{% endblock %}
+
+{% block choice_widget_expanded %}
+    <div class="checks">
+        {%- for child in form %}
+            <span class="check">{{ form_widget(child) }}{{ form_label(child) }}</span>
+        {% endfor -%}
+    </div>
+{% endblock %}
+
+{% block form_help %}
+    {%- if help is not empty %}<p class="help" id="{{ id }}_help">{{ help }}</p>{% endif -%}
+{% endblock %}
+
+{% block form_errors %}
+    {%- for error in errors %}<p class="error" id="{{ id }}_error{{ loop.index }}">{{ error.message }}</p>{% endfor -%}
+{% endblock %}

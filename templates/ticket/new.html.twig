@@ -1,0 +1,11 @@
+{% extends 'layout.html.twig' %}
+{% block title %}Nouveau ticket – HelpDesk{% endblock %}
+{% block content %}
+<header class="page-head">
+    <div>
+        <h1>Nouveau ticket</h1>
+        <p>Décrivez le problème. La priorité et le délai se calculent tout seuls.</p>
+    </div>
+</header>
+{{ include('ticket/_form.html.twig', {submit_label: 'Créer le ticket', cancel_url: path('app_home'), print: true}) }}
+{% endblock %}

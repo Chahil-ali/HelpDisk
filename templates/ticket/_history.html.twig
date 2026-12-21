@@ -1,0 +1,31 @@
+{% import '_icons.html.twig' as icons %}
+<ol class="timeline">
+    {% for entry in ticket.history|filter(h => is_staff or not h.isInternal) %}
+        <li>
+            <span class="timeline-icon">{{ icons.icon(entry.action.icon) }}</span>
+            <div>
+                <p>
+                    {%- set actor = entry.actor ? entry.actor.fullName : 'Le système' -%}
+                    {%- if entry.action.value == 'CREATED' -%}
+                        <strong>{{ actor }}</strong> a créé le ticket
+                    {%- elseif entry.action.value == 'ASSIGNED' -%}
+                        {%- if entry.newValue starts with 'Assigné automatiquement' -%}
+                            {{ entry.newValue }}
+                        {%- elseif entry.newValue == actor -%}
+                            <strong>{{ actor }}</strong> a pris le ticket en charge
+                        {%- else -%}
+                            <strong>{{ actor }}</strong> a assigné le ticket à {{ entry.newValue }}{{ entry.oldValue ? ' (avant : ' ~ entry.oldValue ~ ')' }}
+                        {%- endif -%}
+                    {%- elseif entry.action.value == 'STATUS_CHANGED' -%}
+                        <strong>{{ actor }}</strong> : {{ entry.oldValue }} → {{ entry.newValue }}
+                    {%- elseif entry.action.value == 'PRIORITY_CHANGED' -%}
+                        <strong>{{ actor }}</strong> a changé la priorité : {{ entry.oldValue }} → {{ entry.newValue }}
+                    {%- else -%}
+                        <strong>{{ actor }}</strong> a ajouté {{ entry.isInternal ? 'une note interne' : 'un message' }}
+                    {%- endif -%}
+                </p>
+                <time datetime="{{ entry.createdAt|date('c') }}" title="{{ entry.createdAt|date_fr }}">{{ entry.createdAt|ago }}</time>
+            </div>
+        </li>
+    {% endfor %}
+</ol>

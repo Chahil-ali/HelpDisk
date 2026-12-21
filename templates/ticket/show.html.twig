@@ -1,0 +1,39 @@
+{% extends 'layout.html.twig' %}
+{% import '_icons.html.twig' as icons %}
+{% set is_staff = is_granted('ROLE_TECH') %}
+{% set token = csrf_token('ticket-action') %}
+
+{% block title %}{{ ticket.reference }} {{ ticket.title }} – HelpDesk{% endblock %}
+
+{% block content %}
+<div class="ticket-page">
+    {{ include('components/_boarding_pass.html.twig', {tearing: ticket.id in app.flashes('tear')}) }}
+
+    <div class="ticket-columns">
+        <div class="stack">
+            <section class="card" aria-labelledby="description-title">
+                <div class="card-head">
+                    <h2 id="description-title">Description</h2>
+                    {% if is_granted('EDIT', ticket) %}
+                        <a class="btn btn-small" href="{{ path('app_ticket_edit', {id: ticket.id}) }}">{{ icons.icon('edit') }} Modifier</a>
+                    {% endif %}
+                </div>
+                <p>{{ ticket.description|nl2br }}</p>
+            </section>
+
+            <section class="card chat" id="messages" aria-labelledby="chat-title">
+                <div class="card-head"><h2 id="chat-title">Messages</h2></div>
+                {{ include('ticket/_chat.html.twig') }}
+            </section>
+        </div>
+
+        <aside class="stack">
+            {{ include('ticket/_actions.html.twig') }}
+            <section class="card" aria-labelledby="history-title">
+                <h2 id="history-title" class="card-head">Historique</h2>
+                {{ include('ticket/_history.html.twig') }}
+            </section>
+        </aside>
+    </div>
+</div>
+{% endblock %}

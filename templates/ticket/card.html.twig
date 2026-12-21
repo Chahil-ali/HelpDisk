@@ -1,0 +1,11 @@
+{# Loaded in the modal (Turbo Frame) by the 3D building, the radar and the metro board #}
+<turbo-frame id="modal">
+    <div class="modal-body">
+        {{ include('components/_boarding_pass.html.twig') }}
+        <p class="pass-description">{{ ticket.description|nl2br }}</p>
+        <div class="row">
+            <a class="btn btn-primary" href="{{ path('app_ticket_show', {id: ticket.id}) }}" data-turbo-frame="_top">Ouvrir le ticket</a>
+            <button class="btn btn-ghost" type="button" data-action="modal#close">Fermer</button>
+        </div>
+    </div>
+</turbo-frame>

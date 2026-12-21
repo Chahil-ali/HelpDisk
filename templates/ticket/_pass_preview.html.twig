@@ -1,0 +1,34 @@
+{# Same look as the real boarding pass, filled live by ticket_form_controller.js #}
+<div class="pass pass-preview prio-1" data-ticket-form-target="pass" aria-hidden="true">
+    <div class="pass-main">
+        <div class="pass-band">
+            <span>Carte d’embarquement</span>
+            <span class="pass-priority">Priorité <span data-ticket-form-target="priority">basse</span></span>
+        </div>
+        <div class="pass-body">
+            <div class="pass-info">
+                <p class="pass-reference mono">HD-{{ 'now'|date('Y') }}-····</p>
+                <p class="pass-title" data-ticket-form-target="titlePreview">Votre titre apparaît ici</p>
+                <div class="pass-route">
+                    <div>
+                        <span class="pass-label">De</span>
+                        <span class="pass-code" data-ticket-form-target="code">···</span>
+                        <span data-ticket-form-target="place">Service, bureau</span>
+                    </div>
+                    <svg class="pass-track" viewBox="0 0 120 24" preserveAspectRatio="none"><path d="M4 12h112" vector-effect="non-scaling-stroke"/></svg>
+                    <div><span class="pass-label">Vers</span><span class="pass-code">IT</span><span>Support</span></div>
+                </div>
+                <dl class="pass-details">
+                    <div><dt>Catégorie</dt><dd data-ticket-form-target="categoryPreview">–</dd></div>
+                    <div><dt>À résoudre avant le</dt><dd data-ticket-form-target="deadline">–</dd></div>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="pass-stub">
+        <span class="pass-stub-band"></span>
+        <p><span class="pass-label">Délai</span><strong data-ticket-form-target="sla">7 jours</strong></p>
+        <p><span class="pass-label">Bureau</span><strong data-ticket-form-target="desk">1</strong></p>
+        <span class="pass-barcode"></span>
+    </div>
+</div>

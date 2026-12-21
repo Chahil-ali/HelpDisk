@@ -43,7 +43,7 @@
 .account .btn { color: var(--frame-muted); }
 .account .btn:hover { color: #fff; background: rgb(255 255 255 / .08); }
 
-.main { min-width: 0; padding: 2rem clamp(1rem, 3.2vw, 3rem) 4rem; }
+.main { min-width: 0; overflow-x: clip; padding: 2rem clamp(1rem, 3.2vw, 3rem) 4rem; }
 
 .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 1.75rem; }
 .page-head p { margin-top: .4rem; color: var(--muted); max-width: 64ch; }

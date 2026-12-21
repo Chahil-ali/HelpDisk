@@ -1,0 +1,80 @@
+{% import '_icons.html.twig' as icons %}
+{% set transitions = workflow_transitions(ticket, 'ticket') %}
+{% set can_take = is_granted('TAKE', ticket) %}
+{% set can_assign = is_granted('ASSIGN', ticket) %}
+<section class="card" aria-labelledby="actions-title">
+    <h2 id="actions-title" class="card-head">Que faire maintenant&nbsp;?</h2>
+
+    <div class="actions">
+        {% if can_take %}
+            <form method="post" action="{{ path('app_ticket_take', {id: ticket.id}) }}">
+                <input type="hidden" name="_token" value="{{ token }}">
+                <button class="btn btn-primary" type="submit">{{ icons.icon('hand') }} Prendre en charge</button>
+            </form>
+        {% endif %}
+
+        {# Only the transitions allowed by the workflow AND by the guards are listed #}
+        {% for transition in transitions %}
+            {% set target = transition.tos|first %}
+            {% if workflow_metadata(ticket, 'requires_comment', transition, 'ticket') %}
+                <a class="btn btn-status status-{{ target }}" data-turbo-frame="modal"
+                   href="{{ path('app_ticket_transition_form', {id: ticket.id, transition: transition.name}) }}">{{ workflow_metadata(ticket, 'label', transition, 'ticket') }}…</a>
+            {% else %}
+                <form method="post" action="{{ path('app_ticket_transition', {id: ticket.id, transition: transition.name}) }}">
+                    <input type="hidden" name="_token" value="{{ token }}">
+                    <button class="btn btn-status status-{{ target }}" type="submit">{{ workflow_metadata(ticket, 'label', transition, 'ticket') }}</button>
+                </form>
+            {% endif %}
+        {% endfor %}
+
+        {% if not can_take and transitions is empty %}
+            <p class="muted small">
+                {% if ticket.status.value == 'FERME' %}Ce ticket est fermé. Si le problème revient, créez un nouveau ticket.
+                {% elseif ticket.status.value == 'RESOLU' %}La personne qui a créé le ticket doit confirmer la résolution.
+                {% elseif not ticket.assignedTo and can_assign %}Assignez un technicien pour que le travail commence.
+                {% elseif not ticket.assignedTo %}Un technicien va bientôt prendre ce ticket en charge.
+                {% else %}{{ ticket.assignedTo.fullName }} s’occupe de ce ticket. Vous serez invité à confirmer la résolution.{% endif %}
+            </p>
+        {% endif %}
+    </div>
+
+    {% if can_assign %}
+        <hr>
+        <form class="field" method="post" action="{{ path('app_ticket_assign', {id: ticket.id}) }}">
+            <label for="technician">Technicien</label>
+            <div class="inline-form">
+                <select class="select" id="technician" name="technician" required>
+                    <option value="">Choisir…</option>
+                    {% for technician in technicians %}
+                        <option value="{{ technician.id }}" {{ technician == ticket.assignedTo ? 'selected' }}>{{ technician.fullName }}{{ technician.isAvailable ? '' : ' (absent)' }}</option>
+                    {% endfor %}
+                </select>
+                <input type="hidden" name="_token" value="{{ token }}">
+                <button class="btn" type="submit">Assigner</button>
+            </div>
+        </form>
+        {% if ticket.status.value == 'NOUVEAU' and not ticket.assignedTo %}
+            <form method="post" action="{{ path('app_ticket_auto_assign', {id: ticket.id}) }}">
+                <input type="hidden" name="_token" value="{{ token }}">
+                <button class="btn btn-block" type="submit">{{ icons.icon('bolt') }} Assigner automatiquement</button>
+            </form>
+        {% endif %}
+    {% endif %}
+
+    {% if is_granted('ROLE_ADMIN') and is_granted('EDIT', ticket) %}
+        <hr>
+        <form class="field" method="post" action="{{ path('app_ticket_priority', {id: ticket.id}) }}">
+            <label for="priority">Priorité</label>
+            <div class="inline-form">
+                <select class="select" id="priority" name="priority">
+                    <option value="">Calculée : {{ calculated_priority.label|lower }}</option>
+                    {% for priority in enum_cases('App\\Enum\\Priority') %}
+                        <option value="{{ priority.value }}" {{ ticket.priorityOverridden and priority == ticket.priority ? 'selected' }}>Imposer : {{ priority.label|lower }}</option>
+                    {% endfor %}
+                </select>
+                <input type="hidden" name="_token" value="{{ token }}">
+                <button class="btn" type="submit">Appliquer</button>
+            </div>
+        </form>
+    {% endif %}
+</section>

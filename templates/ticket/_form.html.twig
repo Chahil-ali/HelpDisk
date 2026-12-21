@@ -1,0 +1,76 @@
+{# Ticket form + live preview. Used by the "new" and "edit" pages. #}
+<div class="ticket-form" {{ stimulus_controller('ticket-form', {matrix: matrix, priorities: priorities, created: (ticket.createdAt ?? null) ? ticket.createdAt.timestamp : 0, print: print|default(false)}) }}
+     data-action="input->ticket-form#refresh change->ticket-form#refresh turbo:submit-start->ticket-form#submitStart turbo:before-fetch-response->ticket-form#keepResponse turbo:before-visit@document->ticket-form#printBeforeVisit">
+    {{ form_start(form, {attr: {class: 'form-grid', novalidate: 'novalidate'}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.title) }}
+
+        <fieldset class="field{{ form.category.vars.valid ? '' : ' has-error' }}">
+            <legend>{{ form.category.vars.label }}</legend>
+            <div class="tiles">
+                {% for choice in form.category %}
+                    <label class="segment tile">
+                        {{ form_widget(choice) }}
+                        <span><span class="tile-icon" aria-hidden="true">{{ choice.vars.attr['data-icon'] }}</span>{{ choice.vars.label }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+            {{ form_errors(form.category) }}
+        </fieldset>
+
+        <div class="form-row">
+            {{ form_row(form.department) }}
+            {{ form_row(form.deskNumber) }}
+        </div>
+
+        {% for field in [form.impact, form.urgency] %}
+            <fieldset class="field{{ field.vars.valid ? '' : ' has-error' }}">
+                <legend>{{ field.vars.label }}</legend>
+                <div class="segments">
+                    {% for choice in field %}
+                        <label class="segment">
+                            {{ form_widget(choice) }}
+                            <span>{{ choice.vars.label }}<small>{{ choice.vars.attr['data-help'] }}</small></span>
+                        </label>
+                    {% endfor %}
+                </div>
+                {{ form_errors(field) }}
+            </fieldset>
+        {% endfor %}
+
+        {{ form_row(form.description) }}
+
+        <div class="row">
+            <button class="btn btn-primary" type="submit">{{ submit_label }}</button>
+            <a class="btn btn-ghost" href="{{ cancel_url }}">Annuler</a>
+        </div>
+    {{ form_end(form) }}
+
+    <aside class="ticket-form-preview" aria-label="Aperçu">
+        {{ include('ticket/_pass_preview.html.twig') }}
+        <div class="rule" aria-live="polite">
+            <p><strong data-ticket-form-target="rule"></strong></p>
+            <table class="matrix">
+                <caption>Priorité = impact × urgence</caption>
+                <thead><tr><td></td><th scope="col">Peut attendre</th><th scope="col">Gênant</th><th scope="col">Bloquant</th></tr></thead>
+                <tbody>
+                {% for impact, row in matrix %}
+                    <tr>
+                        <th scope="row">{{ ['', 'Une personne', 'Un service', 'Toute l’entreprise'][impact] }}</th>
+                        {% for urgency, value in row %}
+                            <td class="prio-{{ value }}" data-ticket-form-target="cell" data-key="{{ impact }}-{{ urgency }}">{{ priorities[value].label }}</td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </aside>
+
+    {# Full-screen printer, shown between the submit and the ticket page #}
+    <div class="printer" hidden data-ticket-form-target="printer">
+        <div class="printer-slot"></div>
+        <div class="printer-paper" data-ticket-form-target="paper"></div>
+        <p class="printer-text" role="status" data-ticket-form-target="printerText"></p>
+    </div>
+</div>

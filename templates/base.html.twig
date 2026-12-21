@@ -16,7 +16,7 @@
 
         {# Messages: filled by PHP flashes here, and by assets/lib/toast.js for AJAX answers #}
         <div id="toasts" class="toasts" role="status" aria-live="polite">
-            {% for type, messages in app.flashes %}
+            {% for type, messages in app.flashes(['success', 'error', 'info']) %}
                 {% for message in messages %}
                     <div class="toast toast-{{ type }}" data-controller="toast" data-turbo-temporary>
                         <p>{{ message }}</p>

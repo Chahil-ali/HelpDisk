@@ -1,0 +1,78 @@
+/* ---------- Ticket page ---------- */
+.ticket-page { max-width: 1120px; margin-inline: auto; display: grid; gap: 1.75rem; }
+.ticket-columns { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1.25rem; align-items: start; }
+@media (max-width: 1080px) {
+    /* One column: actions first, then description and messages, history last */
+    .ticket-columns { display: flex; flex-direction: column; align-items: stretch; }
+    .ticket-columns > * { display: contents; }
+    .ticket-columns aside > :first-child { order: -1; }
+    .ticket-columns aside > :last-child { order: 1; }
+}
+.ticket-columns hr { margin: 1.1rem 0; border: 0; border-top: 1px solid var(--border); }
+h2.card-head { margin-bottom: .9rem; }
+
+.actions { display: grid; gap: .55rem; }
+.actions .btn, .btn-block { width: 100%; }
+.btn-block { margin-top: .6rem; }
+.inline-form { display: flex; gap: .5rem; }
+.inline-form .select { flex: 1; min-width: 0; }
+
+/* Chat: employee on the left, support on the right */
+.thread { display: grid; gap: 1rem; align-content: start; max-height: min(58vh, 560px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.bubble-row { display: flex; align-items: flex-end; gap: .6rem; max-width: 86%; }
+.bubble-row .avatar { --size: 30px; }
+.bubble { padding: .7rem .95rem; border-radius: 16px 16px 16px 4px; background: var(--bg-sunken); line-height: 1.5; overflow-wrap: anywhere; }
+.bubble-head { font-size: var(--text-sm); margin-bottom: .15rem; }
+.bubble time { display: block; margin-top: .3rem; font-size: var(--text-xs); color: var(--muted); }
+.is-support { justify-self: end; flex-direction: row-reverse; }
+.is-support .bubble { border-radius: 16px 16px 4px 16px; background: var(--accent-tint); }
+.is-support .bubble time { color: var(--muted); }
+/* Internal note: a yellow sticky note, never shown to employees */
+.is-internal .bubble { background: #fdf3d7; color: #4d3b06; box-shadow: inset 0 0 0 1px #f0dc9c; }
+.is-internal .bubble time { color: #7a5f12; }
+.is-internal .bubble-head span { margin-left: .3rem; font-weight: 600; }
+
+/* Reply box: stays at the bottom of the chat, the messages scroll above it */
+.reply { margin: 1.25rem -1.25rem -1.25rem; padding: .9rem 1.25rem 1.1rem; background: var(--card); border-top: 1px solid var(--border); border-radius: 0 0 var(--radius) var(--radius); }
+.reply .textarea { min-height: 52px; resize: none; }
+.reply.is-internal .textarea { background: #fffaf0; border-color: #e8cf86; }
+.reply-foot { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; margin-top: .6rem; }
+.reply-foot .check { margin-right: auto; color: var(--muted); }
+
+/* History timeline */
+.timeline { position: relative; display: grid; gap: .95rem; }
+.timeline::before { content: ""; position: absolute; left: 14px; top: 10px; bottom: 14px; width: 2px; background: var(--border-strong); }
+.timeline li { position: relative; display: flex; gap: .75rem; font-size: var(--text-sm); line-height: 1.45; }
+.timeline-icon { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--card-raised); border: 2px solid var(--border-strong); color: var(--accent-soft); }
+.timeline-icon svg { width: 15px; height: 15px; }
+.timeline time { color: var(--muted); font-size: var(--text-xs); }
+
+/* ---------- New ticket ---------- */
+.ticket-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+.ticket-form-preview { position: sticky; top: 1.5rem; display: grid; gap: 1.5rem; }
+.ticket-form .textarea { min-height: 130px; }
+.pass-preview .pass-band, .pass-preview .pass-stub-band { transition: background .35s; }
+.pass-preview .pass-stub strong { font-size: 1.05rem; }
+
+.matrix { width: 100%; margin-top: .75rem; border-collapse: separate; border-spacing: 5px; font-size: .84rem; }
+.matrix caption { text-align: left; color: var(--muted); padding: 0 5px .3rem; }
+.matrix th { font-weight: 480; color: var(--muted); text-align: left; padding: .25rem .3rem; }
+.matrix tbody td { padding: .55rem .4rem; text-align: center; border-radius: var(--radius-s); background: color-mix(in srgb, var(--prio) 12%, var(--card)); color: color-mix(in srgb, var(--prio) 70%, var(--text)); transition: transform .2s var(--ease-out), background .2s; }
+.matrix td.is-current { background: var(--prio); color: var(--ink); font-weight: 700; transform: scale(1.06); }
+.matrix td.is-current.prio-4 { background: var(--prio-urgente); color: #fff; }
+
+@media (max-width: 1080px) {
+    .ticket-form { grid-template-columns: 1fr; }
+    .ticket-form-preview { position: static; order: -1; }
+    .ticket-form-preview .matrix { display: none; }
+}
+
+/* Printer: the pass slides out of the slot after the creation */
+.printer { position: fixed; inset: 0; z-index: 80; display: grid; justify-items: center; align-content: start; padding: 14vh 1rem 0; background: rgb(13 47 54 / .92); color: var(--frame-text); animation: fade .25s; }
+.printer-slot { position: relative; z-index: 2; width: min(960px, 96vw); height: 22px; border-radius: 12px; background: linear-gradient(#1f525c, #0a2a31); box-shadow: 0 10px 18px rgb(0 0 0 / .35); }
+.printer-slot::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 5px; height: 5px; border-radius: 3px; background: #041519; }
+.printer-paper { width: min(900px, 90vw); margin-top: -9px; overflow: hidden; padding: 0 10px 40px; }
+.printer-paper .pass { animation: print 1.7s steps(14, end) both; filter: none; }
+.printer-text { margin-top: .5rem; font-size: var(--text-lg); font-weight: 600; animation: fade .3s 1.5s both; }
+@keyframes print { from { transform: translateY(-101%); } to { transform: none; } }
+@keyframes fade { from { opacity: 0; } }
