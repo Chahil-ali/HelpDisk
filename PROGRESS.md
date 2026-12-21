@@ -68,3 +68,36 @@ Ce fichier explique, phase par phase et avec des mots simples, ce qui a été co
 - *La table des utilisateurs s'appelle `app_user`*, car `user` est un mot réservé dans plusieurs bases.
 - *Vérification sur MariaDB.* MySQL n'était pas démarré sur la machine. J'ai testé les migrations sur une copie temporaire de MariaDB 10.4 (la version de XAMPP), lancée à part avec son propre dossier de données. Vos bases existantes n'ont pas été touchées.
 - *Les tests utilisent SQLite* (`var/test.db`) : rapides, et rien à démarrer.
+
+---
+
+## Phase 3 — Connexion, rôles et droits ✅
+
+**Ce que j'ai fait**
+
+- Page de connexion plein écran avec une carte de métro animée (SVG + CSS `offset-path`). Les cinq stations de la ligne violette sont les cinq statuts d'un ticket.
+- Connexion, déconnexion, « Rester connecté » (une semaine), blocage après 10 mots de passe faux.
+- Comptes de démonstration cliquables sur la page, **en mode dev seulement**.
+- Hiérarchie des rôles : `ROLE_ADMIN` > `ROLE_TECH` > `ROLE_USER`.
+- `TicketVoter` : toutes les règles « qui peut faire quoi sur ce ticket » sont dans ce seul fichier.
+
+**Les règles du voter**
+
+| Droit | Employé | Technicien | Responsable |
+|---|---|---|---|
+| `VIEW` voir | ses tickets | ses tickets assignés + non assignés + ceux qu'il a créés | tous |
+| `EDIT` modifier | ses tickets encore « Nouveau » | idem | tous sauf fermés |
+| `COMMENT` commenter | s'il voit le ticket, sauf fermé | idem | idem |
+| `TAKE` prendre en charge | non | si le ticket n'est à personne | non |
+| `ASSIGN` assigner | non | non | oui |
+| `TRANSITION` faire avancer | non | ses tickets | tous |
+| `CONFIRM` fermer / rouvrir | ses tickets | ses propres demandes | tous |
+
+**Deux barrières.** `access_control` (dans `security.yaml`) filtre par adresse : `/admin` et `/dashboard`. Le voter décide ensuite ticket par ticket.
+
+**Comment tester** : ouvrir `/login`, cliquer sur un compte de démonstration. Lancer `php bin/phpunit`.
+
+**Décisions prises**
+
+- *`TAKE` et `CONFIRM` ajoutés au voter.* L'énoncé donnait cinq droits. Séparer « travailler sur le ticket » et « confirmer la résolution » rend les règles plus faciles à lire.
+- *Compte désactivé : le message n'apparaît qu'après un mot de passe correct*, pour ne pas révéler quels comptes existent.
