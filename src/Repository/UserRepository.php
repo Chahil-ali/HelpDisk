@@ -41,6 +41,16 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             ->getQuery()->getResult();
     }
 
+    /** @return list<User> one account per role, plus the other technicians (login page, dev mode) */
+    public function findDemoAccounts(): array
+    {
+        return $this->createQueryBuilder('u')
+            ->where('u.email IN (:emails)')
+            ->setParameter('emails', ['admin@helpdesk.test', 'tech1@helpdesk.test', 'tech2@helpdesk.test', 'user1@helpdesk.test'])
+            ->orderBy('u.email', 'ASC')
+            ->getQuery()->getResult();
+    }
+
     /** Called by Symfony when the hashing algorithm of a password becomes outdated. */
     public function upgradePassword(PasswordAuthenticatedUserInterface $user, string $newHashedPassword): void
     {

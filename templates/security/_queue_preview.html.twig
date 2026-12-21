@@ -1,0 +1,31 @@
+{# Right side of the login page: a still picture of the ticket queue, to show what the app does. Decorative only. #}
+<aside class="login-side" aria-hidden="true">
+    <div class="login-side-inner">
+        <p class="login-side-title">Chaque demande a un technicien, une priorité et un délai.</p>
+        <ul class="queue-preview">
+            {% for row in [
+                {ref: 'HD-2026-0060', title: 'Plus aucun accès Internet au 2e étage', status: 'EN_COURS', statusLabel: 'En cours', prio: 4, prioLabel: 'Urgente', who: 'KB', color: '#0e7490', sla: 'Reste 2 h'},
+                {ref: 'HD-2026-0058', title: 'Imprimante de la comptabilité bloquée', status: 'NOUVEAU', statusLabel: 'Nouveau', prio: 3, prioLabel: 'Haute', who: null, color: null, sla: 'Reste 21 h'},
+                {ref: 'HD-2026-0055', title: 'Accès au logiciel de paie', status: 'EN_ATTENTE', statusLabel: 'En attente', prio: 2, prioLabel: 'Moyenne', who: 'JM', color: '#be185d', sla: 'Reste 2 j'},
+                {ref: 'HD-2026-0051', title: 'Nouvel écran pour l’accueil', status: 'RESOLU', statusLabel: 'Résolu', prio: 1, prioLabel: 'Basse', who: 'TG', color: '#4d7c0f', sla: 'Tenu'},
+            ] %}
+                <li class="queue-row">
+                    <div class="queue-main">
+                        <span class="mono small muted">{{ row.ref }}</span>
+                        <strong>{{ row.title }}</strong>
+                    </div>
+                    <div class="queue-meta">
+                        <span class="tag tag-status status-{{ row.status }}">{{ row.statusLabel }}</span>
+                        <span class="tag tag-prio prio-{{ row.prio }}">{{ row.prioLabel }}</span>
+                        {% if row.who %}
+                            <span class="avatar" style="--avatar: {{ row.color }}">{{ row.who }}</span>
+                        {% else %}
+                            <span class="avatar queue-nobody">?</span>
+                        {% endif %}
+                        <span class="sla small">{{ row.sla }}</span>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+</aside>

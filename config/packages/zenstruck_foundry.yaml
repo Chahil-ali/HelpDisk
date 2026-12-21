@@ -6,15 +6,8 @@ when@dev: &dev
             flush_once: true
         orm:
             reset:
-                # Reset the database with migrations if the app has any, otherwise with the schema
-                mode: auto
-
-    # If you use the `make:factory --test` command, you may need to uncomment the following.
-    # See https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#generate
-    #services:
-    #    App\Tests\Factory\:
-    #        resource: '%kernel.project_dir%/tests/Factory/'
-    #        autowire: true
-    #        autoconfigure: true
+                # The migrations are written for MySQL and the tests run on SQLite:
+                # build the tables from the entities instead
+                mode: schema
 
 when@test: *dev

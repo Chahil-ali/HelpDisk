@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+{% import '_icons.html.twig' as icons %}
+
+{% block title %}Connexion – HelpDesk{% endblock %}
+
+{% block body %}
+<div class="login">
+    <main class="login-panel" {{ stimulus_controller('demo-login') }}>
+        <p class="brand">{{ icons.logo() }} HelpDesk</p>
+        <div>
+            <h1>Signalez un problème, suivez sa résolution.</h1>
+            <p class="muted login-lead">Connectez-vous avec votre adresse professionnelle.</p>
+        </div>
+
+        <form method="post" action="{{ path('app_login') }}" class="form-grid" data-turbo="false" data-demo-login-target="form">
+            {% if error %}
+                <p class="notice notice-late" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
+            {% endif %}
+            <div class="field">
+                <label for="username">Adresse e-mail</label>
+                <input class="input" type="email" id="username" name="_username" value="{{ last_username }}" autocomplete="username" required autofocus data-demo-login-target="email">
+            </div>
+            <div class="field">
+                <label for="password">Mot de passe</label>
+                <input class="input" type="password" id="password" name="_password" autocomplete="current-password" required data-demo-login-target="password">
+            </div>
+            <label class="check"><input type="checkbox" name="_remember_me"> Rester connecté</label>
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}" data-controller="csrf-protection">
+            <button class="btn btn-primary" type="submit">Se connecter</button>
+        </form>
+
+        {% if demo_accounts %}
+            <section class="demo-accounts" aria-labelledby="demo-title">
+                <h2 id="demo-title">Comptes de démonstration</h2>
+                <p class="small muted">Un clic suffit. Le mot de passe est <span class="mono">password</span> pour tous.</p>
+                <ul>
+                    {% for account in demo_accounts %}
+                        <li>
+                            <button type="button" data-action="demo-login#login" data-demo-login-email-param="{{ account.email }}">
+                                <span class="avatar" style="--avatar: {{ account.avatarColor }}" aria-hidden="true">{{ account.initials }}</span>
+                                <span><strong>{{ account.roleLabel }}</strong><br><span class="small muted">{{ account.email }}</span></span>
+                            </button>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+    </main>
+
+    {{ include('security/_queue_preview.html.twig') }}
+</div>
+{% endblock %}

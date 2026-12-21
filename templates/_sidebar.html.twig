@@ -1,8 +1,19 @@
 {% import '_icons.html.twig' as icons %}
-{% set route = app.current_route %}
+{% set route = app.current_route|default('') %}
+{% macro link(route, target, label, prefix = null, class = '') %}
+    <a href="{{ path(target) }}"{% if class %} class="{{ class }}"{% endif %}{% if route == target or (prefix and route starts with prefix) %} aria-current="page"{% endif %}>{{ label }}</a>
+{% endmacro %}
 <aside class="sidebar" data-sidebar-target="panel">
     <a class="brand" href="{{ path('app_home') }}">{{ icons.logo() }} HelpDesk</a>
+
+    {# Each link is a station of the line. The list depends on the role. #}
     <nav class="line-nav" aria-label="Navigation principale">
-        <a href="{{ path('app_home') }}" {% if route == 'app_home' %}aria-current="page"{% endif %}>Accueil</a>
+        {{ _self.link(route, 'app_home', 'Accueil') }}
     </nav>
+
+    <div class="account">
+        <span class="avatar" style="--avatar: {{ app.user.avatarColor }}" aria-hidden="true">{{ app.user.initials }}</span>
+        <div class="account-name"><strong>{{ app.user.fullName }}</strong><span class="muted">{{ app.user.roleLabel }}</span></div>
+        <a class="btn btn-ghost btn-icon" href="{{ path('app_logout') }}" data-turbo="false" aria-label="Se déconnecter" title="Se déconnecter">{{ icons.icon('logout') }}</a>
+    </div>
 </aside>

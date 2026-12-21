@@ -39,6 +39,7 @@
 .account { margin-top: auto; padding: 1rem .35rem 0; border-top: 1px solid var(--frame-line); display: flex; align-items: center; gap: .65rem; }
 .account-name { min-width: 0; flex: 1; font-size: var(--text-sm); line-height: 1.3; color: var(--frame-muted); }
 .account-name strong { display: block; color: var(--frame-text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-name .muted { color: var(--frame-muted); }
 .account .btn { color: var(--frame-muted); }
 .account .btn:hover { color: #fff; background: rgb(255 255 255 / .08); }
 
