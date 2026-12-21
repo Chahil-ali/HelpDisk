@@ -99,6 +99,14 @@
         </div>
     </div>
 
+    <section class="card dash-building" aria-labelledby="building-title">
+        <div class="card-head">
+            <h2 id="building-title">Où sont les problèmes ?</h2>
+            <a class="small" href="{{ path('app_building') }}">Agrandir</a>
+        </div>
+        {{ include('building/_view.html.twig') }}
+    </section>
+
     {# The charts controller styles every Chart.js canvas below (fonts, tooltips, value labels) #}
     <div class="charts" data-controller="charts" data-action="chartjs:pre-connect->charts#style chartjs:view-value-change->charts#style">
         <section class="card chart-wide">

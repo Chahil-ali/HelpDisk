@@ -1,0 +1,11 @@
+{% extends 'layout.html.twig' %}
+{% block title %}Bâtiment 3D – HelpDesk{% endblock %}
+{% block content %}
+<header class="page-head">
+    <div>
+        <h1>Bâtiment 3D</h1>
+        <p>Chaque point lumineux est un ticket ouvert. Cliquez sur un étage pour l'approcher, puis sur un point pour lire le ticket.</p>
+    </div>
+</header>
+{{ include('building/_view.html.twig', {large: true}) }}
+{% endblock %}

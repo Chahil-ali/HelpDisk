@@ -1,0 +1,33 @@
+{# The building: 3D scene when possible, 2D plan otherwise. Used by /building and by the dashboard.
+   Without JavaScript, a link opens the plan. #}
+{% import '_icons.html.twig' as icons %}
+<div class="building{{ large|default(false) ? ' is-large' }}" id="building-{{ large|default(false) ? 'page' : 'panel' }}" data-keep-on-morph
+     {{ stimulus_controller('building', {url: path('app_api_building'), zoom: large|default(false)}) }}>
+    <div class="building-bar" data-building-target="bar" hidden>
+        <div class="switch" role="group" aria-label="Affichage du bâtiment">
+            <button type="button" data-building-target="mode" data-action="building#choose" data-building-mode-param="3d" aria-pressed="true">Vue 3D</button>
+            <button type="button" data-building-target="mode" data-action="building#choose" data-building-mode-param="2d" aria-pressed="false">Plan 2D</button>
+        </div>
+        <p class="small muted" data-building-target="message" role="status"></p>
+        <button class="btn btn-small" type="button" data-building-target="back" data-action="building#overview" hidden>{{ icons.icon('back') }} Vue d'ensemble</button>
+    </div>
+
+    <div class="building-stage" data-building-target="stage" hidden>
+        <nav class="building-floors" data-building-target="floors" aria-label="Étages"></nav>
+        <p class="building-tip" data-building-target="tip" hidden></p>
+        <p class="building-loading" data-building-target="loading">Construction du bâtiment…</p>
+    </div>
+
+    <noscript><a class="btn" href="{{ path('app_building_plan') }}">Ouvrir le plan du bâtiment</a></noscript>
+    <div data-building-target="plan" hidden>
+        <turbo-frame id="building-plan" src="{{ path('app_building_plan') }}" target="_top" loading="lazy" refresh="morph" data-controller="live">
+            <p class="muted">Chargement du plan…</p>
+        </turbo-frame>
+    </div>
+
+    <ul class="legend legend-inline building-legend">
+        {% for priority in enum('App\\Enum\\Priority').cases %}<li><span class="swatch is-dot" style="--swatch: {{ priority.color }}"></span>{{ priority.label }}</li>{% endfor %}
+        <li><span class="swatch is-halo"></span>En retard</li>
+        <li><span class="swatch is-person"></span>Technicien</li>
+    </ul>
+</div>

@@ -1,0 +1,49 @@
+{% extends app.request.headers.has('Turbo-Frame') ? 'frame.html.twig' : 'layout.html.twig' %}
+{% block title %}Plan du bâtiment – HelpDesk{% endblock %}
+{% block content %}
+<turbo-frame id="building-plan" target="_top">
+    <div class="plan">
+        {% for department in map.departments|reverse %}
+            {% set tickets = map.tickets|filter(t => t.departmentId == department.id) %}
+            <section class="plan-floor" aria-labelledby="plan-{{ department.id }}">
+                <h3 id="plan-{{ department.id }}">{{ department.name }}
+                    <span class="small muted">{{ department.floorLabel }}, {{ department.open ?: 'aucun' }} ticket{{ department.open > 1 ? 's' }} ouvert{{ department.open > 1 ? 's' }}</span></h3>
+                {# The drawing stops just after the last row of desks #}
+                {% set half = (department.desks|last).z + 1.9 %}
+                <svg viewBox="{{ -map.width / 2 }} {{ -half }} {{ map.width }} {{ 2 * half }}">
+                    <rect class="plan-room" x="{{ -map.width / 2 + 0.05 }}" y="{{ -half + 0.05 }}" width="{{ map.width - 0.1 }}" height="{{ 2 * half - 0.1 }}" rx=".35"/>
+                    {% for desk in department.desks %}
+                        <g aria-hidden="true">
+                            <rect class="plan-desk" x="{{ desk.x - 0.8 }}" y="{{ desk.z - 0.45 }}" width="1.6" height=".8" rx=".12"/>
+                            <text class="plan-number" x="{{ desk.x }}" y="{{ desk.z + 0.12 }}">{{ loop.index }}</text>
+                        </g>
+                    {% endfor %}
+                    {# Several tickets can share a desk: they are drawn side by side #}
+                    {% set used = {} %}
+                    {% for ticket in tickets %}
+                        {% set rank = used['d' ~ ticket.desk]|default(0) %}
+                        {% set used = used|merge({('d' ~ ticket.desk): rank + 1}) %}
+                        <a class="plan-ticket prio-{{ ticket.priority }}{{ ticket.late ? ' is-late' }}" href="{{ ticket.cardUrl }}" data-action="building#ticket:prevent:stop">
+                            <title>{{ ticket.reference }}, {{ ticket.title }}, {{ ticket.priorityLabel|lower }}{{ ticket.late ? ', en retard' }}, bureau {{ ticket.desk }}</title>
+                            {% if ticket.late %}<circle class="plan-halo" cx="{{ ticket.x - 0.55 + 0.62 * rank }}" cy="{{ ticket.z - 0.75 }}" r=".44"/>{% endif %}
+                            <circle class="plan-dot" cx="{{ ticket.x - 0.55 + 0.62 * rank }}" cy="{{ ticket.z - 0.75 }}" r="{{ 0.2 + 0.03 * ticket.priority }}"/>
+                        </a>
+                    {% endfor %}
+                    {% set standing = {} %}
+                    {% for technician in map.technicians %}
+                        {% for ticket in tickets|filter(t => t.id == technician.ticketId) %}
+                            {% set rank = standing['d' ~ ticket.desk]|default(0) %}
+                            {% set standing = standing|merge({('d' ~ ticket.desk): rank + 1}) %}
+                            <g class="plan-person" style="--avatar: {{ technician.color }}">
+                                <title>{{ technician.name }} travaille sur {{ ticket.reference }}</title>
+                                <circle cx="{{ ticket.x + 0.85 * rank }}" cy="{{ ticket.z + 0.85 }}" r=".4"/>
+                                <text x="{{ ticket.x + 0.85 * rank }}" y="{{ ticket.z + 0.98 }}">{{ technician.initials }}</text>
+                            </g>
+                        {% endfor %}
+                    {% endfor %}
+                </svg>
+            </section>
+        {% endfor %}
+    </div>
+</turbo-frame>
+{% endblock %}

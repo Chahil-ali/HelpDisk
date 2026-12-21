@@ -10,3 +10,8 @@ document.addEventListener('turbo:before-morph-attribute', (event) => {
         event.preventDefault();
     }
 });
+
+// The 3D scene is built by JavaScript: the morph must leave it alone.
+document.addEventListener('turbo:before-morph-element', (event) => {
+    if (event.target.hasAttribute?.('data-keep-on-morph')) event.preventDefault();
+});
