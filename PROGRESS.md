@@ -279,3 +279,34 @@ Le JavaScript ne décide de rien. Il appelle la même route que les boutons (`/t
 - *Un employé ne voit que ses propres tickets dans le bâtiment*, comme partout ailleurs. C'est vérifié par un test.
 - *Les techniciens absents ne sont pas dans le bâtiment.*
 - *Les étages sont aussi des boutons* : on peut utiliser la vue 3D au clavier.
+
+---
+
+## Phase 9 — Administration et finitions ✅
+
+**Ce que j'ai fait**
+
+- **Administration** (`/admin/users`, réservée au responsable) : créer, modifier et supprimer des utilisateurs, des services et des catégories.
+- **Pages d'erreur** en français : 404 « Cette station n'existe pas », 403 « Accès réservé » et une page pour les autres erreurs.
+- **Téléphone** : les tableaux deviennent des cartes faciles à lire. J'ai vérifié toutes les pages à 375 px de large : aucune ne déborde.
+- **Accessibilité** : vérification automatique des noms de boutons, des titres, des contrastes et du cadre visible au clavier. Deux défauts trouvés et corrigés.
+
+**Fichiers importants**
+
+- `src/Service/AdminManager.php` : les règles (ce qu'on a le droit de supprimer ou de désactiver).
+- `src/Controller/Admin/` et `src/Form/Admin/` : une page et un formulaire par élément.
+- `templates/bundles/TwigBundle/Exception/` : les pages d'erreur.
+- `src/Entity/User.php`, méthode `isEqualTo()` : déconnecte tout de suite un compte désactivé.
+
+**Comment tester**
+
+1. Connectez-vous avec `admin@helpdesk.test`, ouvrez *Administration*.
+2. Créez un technicien. Sa ligne apparaît dans *Ligne de métro → Lignes par technicien*.
+3. Essayez de supprimer une catégorie utilisée : l'application refuse et explique pourquoi.
+4. Pour voir les pages d'erreur en développement : `/_error/404` et `/_error/403`.
+
+**Décisions prises**
+
+- *On ne supprime jamais quelque chose qui est utilisé par un ticket* : l'historique resterait incomplet. On désactive le compte à la place.
+- *Un technicien qui a des tickets ouverts ne peut pas être désactivé* : ses tickets seraient oubliés.
+- *Le responsable ne peut pas changer son propre rôle ni se désactiver*, sinon plus personne ne pourrait administrer l'application.
