@@ -244,3 +244,38 @@ Le JavaScript ne décide de rien. Il appelle la même route que les boutons (`/t
 - *Les moyennes portent sur 30 jours* : c'est plus utile qu'une moyenne depuis toujours.
 - *La durée moyenne est calculée en PHP* : chaque base de données a sa propre fonction pour soustraire des dates, et les tests utilisent SQLite.
 - *Chaque graphique affiche aussi ses nombres* : les couleurs de priorité (vert, jaune, orange, rouge) sont difficiles à distinguer pour une personne daltonienne.
+
+---
+
+## Phase 8 — Le bâtiment en 3D ✅
+
+**Ce que j'ai fait**
+
+- `/building` : le bâtiment de l'entreprise en 3D, en plein jour. Un étage par service, avec ses bureaux et son nom.
+- Chaque ticket ouvert est une boule lumineuse au-dessus du bon bureau. Les urgents battent, ceux en retard ont un anneau rouge.
+- Survoler un étage affiche « Comptabilité — 3 tickets ouverts ». Cliquer fait voler la caméra vers l'étage. Cliquer sur une boule ouvre la carte d'embarquement.
+- Les techniciens sont de petits personnages à leur couleur. Quand un ticket leur est assigné, ils marchent jusqu'au bureau, en prenant l'ascenseur si besoin.
+- Un plan 2D (SVG) montre exactement les mêmes informations. Il s'affiche tout seul si la 3D est impossible ou si l'utilisateur a réduit les animations.
+- Le bâtiment est aussi dans le tableau de bord.
+
+**Fichiers importants**
+
+- `src/Service/BuildingMap.php` : calcule les positions. Utilisé par l'API **et** par le plan 2D.
+- `assets/lib/building/models.js` : construit les objets (étages, bureaux, personnages) avec des formes simples.
+- `assets/lib/building/scene.js` : caméra, lumière, souris et boucle d'animation.
+- `assets/controllers/building_controller.js` : relie la scène à la page et choisit entre 3D et 2D.
+
+**Comment ça marche**
+
+1. La page demande les données à `GET /api/building` (JSON).
+2. Three.js dessine la scène. Aucun modèle 3D n'est téléchargé : tout est créé par le code.
+3. Toutes les 30 secondes, la page redemande les données et ne change que les différences.
+
+**Performances** : rien n'est dessiné quand la scène est hors de l'écran ou que rien ne bouge. La résolution baisse toute seule sur un ordinateur lent. La mémoire de la carte graphique est libérée quand on quitte la page (vérifié : chaque scène quittée est bien libérée).
+
+**Décisions prises**
+
+- *Les positions sont calculées en PHP* : la 3D et le plan 2D ne peuvent donc pas se contredire.
+- *Un employé ne voit que ses propres tickets dans le bâtiment*, comme partout ailleurs. C'est vérifié par un test.
+- *Les techniciens absents ne sont pas dans le bâtiment.*
+- *Les étages sont aussi des boutons* : on peut utiliser la vue 3D au clavier.
