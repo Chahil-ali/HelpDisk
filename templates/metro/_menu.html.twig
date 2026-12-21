@@ -1,0 +1,17 @@
+{# Actions of one carriage: the allowed transitions as plain buttons #}
+{% set token = csrf_token('ticket-action') %}
+<turbo-frame id="{{ app.request.headers.get('Turbo-Frame') }}" target="_top">
+    {% if is_granted('TAKE', ticket) %}
+        <form method="post" action="{{ path('app_ticket_take', {id: ticket.id}) }}" data-board-form>
+            <input type="hidden" name="_token" value="{{ token }}">
+            <button class="btn btn-small" type="submit">Prendre en charge</button>
+        </form>
+    {% endif %}
+    {% for transition in workflow_transitions(ticket, 'ticket') %}
+        <form method="post" action="{{ path('app_ticket_transition', {id: ticket.id, transition: transition.name}) }}" data-board-form>
+            <input type="hidden" name="_token" value="{{ token }}">
+            <button class="btn btn-small btn-status status-{{ transition.tos|first }}" type="submit">{{ workflow_metadata(ticket, 'label', transition, 'ticket') }}</button>
+        </form>
+    {% endfor %}
+    <a class="btn btn-small" href="{{ path('app_ticket_show', {id: ticket.id}) }}">{{ is_granted('ASSIGN', ticket) ? 'Ouvrir et assigner' : 'Ouvrir' }}</a>
+</turbo-frame>

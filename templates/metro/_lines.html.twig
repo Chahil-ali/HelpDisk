@@ -1,0 +1,35 @@
+{# One colored line per technician + the platform of the tickets nobody has #}
+<section class="pool" aria-labelledby="pool-title">
+    <h2 id="pool-title">Sans technicien <span class="mono">{{ unassigned|length }}</span></h2>
+    <ul class="platform platform-wide" id="platform-unassigned" data-metro-target="platform" data-status="NOUVEAU" data-technician="">
+        {%- for ticket in unassigned %}{{ include('metro/_carriage.html.twig') }}{% endfor -%}
+    </ul>
+    {% if unassigned is empty %}<p class="platform-empty">Chaque ticket a un technicien.</p>{% endif %}
+</section>
+
+{% for line in lines %}
+    {% set technician = line.technician %}
+    <section class="tech-line" id="line-{{ technician.id }}" style="--avatar: {{ technician.avatarColor }}" data-technician-line="{{ technician.id }}" aria-label="Ligne de {{ technician.fullName }}">
+        <header class="tech-head">
+            <span class="avatar{{ technician.isAvailable ? '' : ' is-away' }}" aria-hidden="true">{{ technician.initials }}</span>
+            <div>
+                <h2>{{ technician.firstName }}{% if not technician.isAvailable %} <span class="muted small">absent</span>{% endif %}</h2>
+                <p class="small muted">{{ technician.specialties|map(c => c.name)|join(', ') }}</p>
+            </div>
+            <div class="load" title="Somme des priorités des tickets ouverts">
+                <span class="small">Charge <strong class="mono">{{ line.workload }}</strong></span>
+                <span class="load-bar"><span style="width: {{ (100 * line.workload / maxWorkload)|round }}%"></span></span>
+            </div>
+        </header>
+        <div class="tech-track">
+            {% for name, tickets in line.stations %}
+                <div class="tech-station status-{{ name }}">
+                    <h3><span class="station-dot" aria-hidden="true"></span>{{ labels[name] }} <span class="mono muted">{{ tickets|length }}</span></h3>
+                    <ul class="platform" id="platform-{{ technician.id }}-{{ name }}" data-metro-target="platform" data-status="{{ name }}" data-technician="{{ technician.id }}">
+                        {% for ticket in tickets %}{{ include('metro/_carriage.html.twig') }}{% endfor %}
+                    </ul>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+{% endfor %}

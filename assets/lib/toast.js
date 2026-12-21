@@ -21,4 +21,6 @@ export function toast(message, type = 'info') {
 
     element.append(text, close);
     region.append(element);
+    // Never more than four messages on the screen
+    while (region.children.length > 4) region.firstElementChild.remove();
 }

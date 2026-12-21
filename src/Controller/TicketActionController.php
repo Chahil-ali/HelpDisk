@@ -76,7 +76,7 @@ final class TicketActionController extends AbstractController
                 ], Response::HTTP_UNPROCESSABLE_ENTITY);
             }
 
-            return $this->refuse($request, $ticket, $e);
+            return $this->redirectToRoute('app_ticket_transition_form', ['id' => $ticket->getId(), 'transition' => $transition], Response::HTTP_SEE_OTHER);
         } catch (TicketActionRefused $e) {
             return $this->refuse($request, $ticket, $e);
         }

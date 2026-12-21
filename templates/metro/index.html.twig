@@ -1,0 +1,48 @@
+{% set is_refresh = app.request.headers.get('Turbo-Frame') == 'board' %}
+{% extends is_refresh ? 'frame.html.twig' : 'layout.html.twig' %}
+{% import '_icons.html.twig' as icons %}
+{% set is_admin = is_granted('ROLE_ADMIN') %}
+{% set token = csrf_token('ticket-action') %}
+{% set query = app.request.query.all %}
+{% block title %}Ligne de métro – HelpDesk{% endblock %}
+
+{% block content %}
+<div {{ stimulus_controller('metro', {transitions: transitions, labels: labels, token: token, admin: is_admin, me: app.user.id}) }}
+     data-action="submit@document->metro#submitForm">
+    <header class="page-head">
+        <div>
+            <h1>Ligne de métro</h1>
+            <p>Faites glisser un wagon vers la station suivante. Le menu de chaque wagon propose les mêmes actions.</p>
+        </div>
+        <div class="page-actions">
+            {% if is_granted('ROLE_TECH') %}
+                <nav class="switch" aria-label="Affichage">
+                    <a href="{{ path('app_metro', query|merge({view: null})) }}" aria-current="{{ by_technician ? 'false' : 'true' }}">Ligne unique</a>
+                    <a href="{{ path('app_metro', query|merge({view: 'technicians'})) }}" aria-current="{{ by_technician ? 'true' : 'false' }}">{{ is_admin ? 'Lignes par technicien' : 'Ma ligne' }}</a>
+                </nav>
+            {% endif %}
+            {% if is_admin %}
+                <form method="post" action="{{ path('app_ticket_auto_assign_all') }}" data-controller="auto-assign" data-action="auto-assign#run">
+                    <input type="hidden" name="_token" value="{{ token }}">
+                    <button class="btn btn-primary" type="submit">{{ icons.icon('bolt') }} Assigner tous les nouveaux tickets</button>
+                </form>
+            {% endif %}
+        </div>
+    </header>
+
+    {{ form_start(form, {attr: {class: 'filters filters-board', 'data-controller': 'filter-form', 'data-action': 'change->filter-form#submitNow', 'data-turbo-action': 'advance'}}) }}
+        {% if by_technician %}<input type="hidden" name="view" value="technicians">{% endif %}
+        {{ form_row(form.priority) }}
+        {{ form_row(form.category) }}
+        <div class="filters-check">{{ form_row(form.mine) }}</div>
+        <div class="filters-check">{{ form_row(form.overdue) }}</div>
+        <button class="btn btn-small" type="submit" data-filter-form-target="button">Filtrer</button>
+    {{ form_end(form) }}
+
+    {# The content is already here, so the frame starts "disabled" (no second request).
+       live_controller.js enables it, then reload() fetches src again and morphs only the differences. #}
+    <turbo-frame id="board" refresh="morph" target="_top" data-metro-target="board" {% if not is_refresh %}src="{{ app.request.uri }}" disabled data-controller="live"{% endif %}>
+        {{ include(by_technician ? 'metro/_lines.html.twig' : 'metro/_stations.html.twig') }}
+    </turbo-frame>
+</div>
+{% endblock %}

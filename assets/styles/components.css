@@ -166,7 +166,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .list-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; }
 
 /* A list being reloaded fades a little, so the click feels answered */
-turbo-frame[busy] { opacity: .65; transition: opacity .2s .15s; }
+/* A frame reloaded by the user dims a little; the automatic refresh (live controller) stays discreet */
+turbo-frame[busy]:not([data-controller~="live"]) { opacity: .65; transition: opacity .2s .15s; }
 
 /* Switch between two views */
 .switch { display: inline-flex; padding: 3px; border-radius: 8px; background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--border); }

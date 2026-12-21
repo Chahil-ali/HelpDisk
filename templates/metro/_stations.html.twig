@@ -1,0 +1,25 @@
+{# One line, five stations #}
+<div class="board" role="list" aria-label="Stations">
+    {% for status in statuses %}
+        {% set tickets = stations[status.value] %}
+        {% set total = status.value == 'FERME' ? closedTotal : tickets|length %}
+        <section class="station status-{{ status.value }}" role="listitem" aria-label="{{ status.label }}, {{ total }} ticket{{ total > 1 ? 's' }}">
+            <header class="station-head">
+                <h2>{{ status.label }} <span class="mono">{{ total }}</span></h2>
+                {# The track: each station draws its half of the line before and after its circle #}
+                <svg viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true">
+                    {% if not loop.first %}<path d="M0 20H100" stroke="{{ status.color }}"/>{% endif %}
+                    {% if not loop.last %}<path d="M100 20H200" stroke="{{ status.color }}"/>{% endif %}
+                </svg>
+                <span class="station-dot" aria-hidden="true"></span>
+            </header>
+            <ul class="platform" id="platform-{{ status.value }}" data-metro-target="platform" data-status="{{ status.value }}">
+                {% for ticket in tickets %}{{ include('metro/_carriage.html.twig') }}{% endfor %}
+                {% if total > tickets|length %}
+                    <li class="platform-more"><a class="small" href="{{ path('app_ticket_index', {status: status.value}) }}">Voir les {{ total }} tickets fermés</a></li>
+                {% endif %}
+            </ul>
+            {% if total == 0 %}<p class="platform-empty">Quai vide</p>{% endif %}
+        </section>
+    {% endfor %}
+</div>

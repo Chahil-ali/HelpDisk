@@ -1,0 +1,33 @@
+{% import '_icons.html.twig' as icons %}
+{# A ticket as a metro carriage. The <details> menu is the keyboard alternative to drag-and-drop. #}
+{% set can_auto_assign = is_admin and ticket.status.value == 'NOUVEAU' and not ticket.assignedTo %}
+<li class="carriage prio-{{ ticket.priority.value }}" id="ticket-{{ ticket.id }}"
+    data-id="{{ ticket.id }}" data-reference="{{ ticket.reference }}"
+    data-transition-url="{{ path('app_ticket_transition', {id: ticket.id, transition: '__name__'}) }}"
+    data-assign-url="{{ path('app_ticket_assign', {id: ticket.id}) }}"
+    data-take-url="{{ path('app_ticket_take', {id: ticket.id}) }}">
+    <div class="carriage-body">
+        <div class="carriage-top">
+            <span class="mono">{{ ticket.reference }}</span>
+            {% if ticket.isOverdue %}<span class="late-light" title="{{ sla_text(ticket) }}"><span class="sr-only">En retard</span></span>{% endif %}
+            {% if ticket.assignedTo %}
+                <span class="avatar" style="--avatar: {{ ticket.assignedTo.avatarColor }}" title="{{ ticket.assignedTo.fullName }}">{{ ticket.assignedTo.initials }}</span>
+            {% elseif can_auto_assign %}
+                <form method="post" action="{{ path('app_ticket_auto_assign', {id: ticket.id}) }}" data-controller="auto-assign" data-action="auto-assign#run">
+                    <input type="hidden" name="_token" value="{{ token }}">
+                    <button class="carriage-bolt" type="submit" title="Assigner automatiquement" aria-label="Assigner automatiquement {{ ticket.reference }}">{{ icons.icon('bolt') }}</button>
+                </form>
+            {% endif %}
+        </div>
+        <a class="carriage-title" href="{{ path('app_ticket_show', {id: ticket.id}) }}" draggable="false">{{ ticket.title }}</a>
+        <p class="sr-only">Priorité {{ ticket.priority.label|lower }}</p>
+
+        <details class="carriage-menu">
+            <summary>{{ icons.icon('dots') }}<span class="sr-only">Actions pour {{ ticket.reference }}</span></summary>
+            {# Loaded only when the menu opens: the board stays fast. A new status gives a new id, so a new menu. #}
+            <turbo-frame id="menu-{{ ticket.id }}-{{ ticket.status.value }}-{{ ticket.assignedTo.id|default(0) }}" loading="lazy" src="{{ path('app_ticket_menu', {id: ticket.id}) }}" target="_top">
+                <a class="btn btn-small" href="{{ path('app_ticket_show', {id: ticket.id}) }}">Ouvrir</a>
+            </turbo-frame>
+        </details>
+    </div>
+</li>
