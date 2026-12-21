@@ -310,3 +310,17 @@ Le JavaScript ne décide de rien. Il appelle la même route que les boutons (`/t
 - *On ne supprime jamais quelque chose qui est utilisé par un ticket* : l'historique resterait incomplet. On désactive le compte à la place.
 - *Un technicien qui a des tickets ouverts ne peut pas être désactivé* : ses tickets seraient oubliés.
 - *Le responsable ne peut pas changer son propre rôle ni se désactiver*, sinon plus personne ne pourrait administrer l'application.
+
+---
+
+## Phase 10 — Le README ✅
+
+**Ce que j'ai fait** : `README.md`, le mode d'emploi complet du projet en français.
+
+- Installation pas à pas, avec une solution sans MySQL (vérifiée avec SQLite)
+- Comptes de démonstration et liste des fonctionnalités
+- Deux schémas : les données et la vie d'un ticket (visibles sur GitHub, ou dans VS Code avec une extension Mermaid)
+- Un scénario de démonstration de 5 minutes et des réponses aux questions du jury
+- Les problèmes fréquents et leurs solutions
+
+**Décision prise** : le README explique *comment utiliser* le projet, et ce fichier explique *comment il a été construit*.
