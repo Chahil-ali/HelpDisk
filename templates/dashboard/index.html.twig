@@ -1,0 +1,172 @@
+{% set is_refresh = app.request.headers.get('Turbo-Frame') == 'dashboard' %}
+{% extends is_refresh ? 'frame.html.twig' : 'layout.html.twig' %}
+{% import _self as ui %}
+{% block title %}Tableau de bord – HelpDesk{% endblock %}
+
+{# One number of the strip. counter_controller.js makes it count up. #}
+{% macro figure(label, value, tone = '', format = 'number') %}
+    <div class="figure{{ tone ? ' is-' ~ tone }}">
+        <dt>{{ label }}</dt>
+        <dd data-controller="counter" data-counter-format-value="{{ format }}" data-counter-number-value="{{ value is null ? -1 : value|round }}">
+            {{- format == 'duration' ? value|duration : value -}}
+        </dd>
+    </div>
+{% endmacro %}
+
+{# Legend with the numbers: the doughnut is readable without its colors #}
+{% macro legend(rows) %}
+    {% set total = rows|reduce((sum, row) => sum + row.value, 0) %}
+    <ul class="legend">
+        {% for row in rows %}
+            <li><span class="swatch" style="--swatch: {{ row.color }}"></span>{{ row.label }} <strong>{{ row.value }}</strong>
+                <span class="muted">{{ total ? (100 * row.value / total)|round : 0 }} %</span></li>
+        {% endfor %}
+    </ul>
+{% endmacro %}
+
+{% macro ticket_list(tickets, empty) %}
+    {% if tickets is empty %}
+        <p class="muted small">{{ empty }}</p>
+    {% else %}
+        <ol class="mini-list">
+            {% for ticket in tickets %}
+                <li class="prio-{{ ticket.priority.value }}">
+                    <span class="mini-mark" aria-hidden="true"></span>
+                    <a href="{{ path('app_ticket_show', {id: ticket.id}) }}">{{ ticket.title }}</a>
+                    <span class="small muted">{{ ticket.reference }}, {{ ticket.priority.label|lower }}, {{ ticket.createdAt|ago }}</span>
+                    <span class="sla small{{ ticket.isOverdue ? ' is-late' }}" data-controller="countdown" data-countdown-due-value="{{ ticket.dueAt|date('U') }}" data-countdown-late-class-value="is-late">{{ sla_text(ticket) }}</span>
+                </li>
+            {% endfor %}
+        </ol>
+    {% endif %}
+{% endmacro %}
+
+{% block content %}
+<header class="page-head">
+    <div>
+        <h1>Tableau de bord</h1>
+        <p>Les chiffres se mettent à jour tout seuls, sans recharger la page.</p>
+    </div>
+</header>
+
+<turbo-frame id="dashboard" refresh="morph" target="_top" {% if not is_refresh %}src="{{ app.request.uri }}" disabled data-controller="live"{% endif %}>
+    <dl class="figures">
+        {{ ui.figure('Tickets ouverts', figures.open) }}
+        {{ ui.figure('Urgents', figures.urgent, figures.urgent ? 'urgent') }}
+        {{ ui.figure('En retard', figures.overdue, figures.overdue ? 'late') }}
+        {{ ui.figure('Résolus aujourd\'hui', figures.resolvedToday) }}
+        {{ ui.figure('Résolution moyenne', figures.resolutionMinutes, '', 'duration') }}
+        {{ ui.figure('Première réponse', figures.responseMinutes, '', 'duration') }}
+    </dl>
+    <p class="small muted figures-note">Moyennes calculées sur les {{ constant('App\\Service\\DashboardStats::DAYS') }} derniers jours.</p>
+
+    <div class="dash-row">
+        <section class="card radar-card" aria-labelledby="radar-title">
+            <div class="card-head">
+                <h2 id="radar-title">Radar</h2>
+                <p class="small muted">Au centre, les tickets récents. Au bord, les plus anciens.</p>
+            </div>
+            {% set blips = [] %}
+            {% for ticket in open_tickets %}
+                {% set blips = blips|merge([{
+                    id: ticket.id, reference: ticket.reference, title: ticket.title, priority: ticket.priority.value,
+                    priorityLabel: ticket.priority.label, status: ticket.status.label, created: ticket.createdAt|date('U'),
+                    late: ticket.isOverdue, url: path('app_ticket_show', {id: ticket.id}),
+                }]) %}
+            {% endfor %}
+            <div class="radar" data-controller="radar" data-radar-tickets-value="{{ blips|json_encode }}">
+                <canvas data-radar-target="canvas" data-action="mousemove->radar#hover mouseleave->radar#leave click->radar#open" aria-hidden="true"></canvas>
+                <div class="radar-tip" data-radar-target="tip" hidden></div>
+            </div>
+            <p class="sr-only">{{ open_tickets|length }} tickets ouverts. <a href="{{ path('app_ticket_index') }}">Voir la liste</a></p>
+        </section>
+
+        <div class="dash-lists">
+            <section class="card">
+                <div class="card-head">
+                    <h2>À assigner d'abord</h2>
+                    <a class="small" href="{{ path('app_ticket_index', {technician: 'none', status: 'NOUVEAU', sort: 't.priority', direction: 'desc'}) }}">Tout voir</a>
+                </div>
+                {{ ui.ticket_list(unassigned, 'Tous les tickets ont un technicien.') }}
+            </section>
+            <section class="card">
+                <div class="card-head">
+                    <h2>Ouverts depuis longtemps</h2>
+                    <a class="small" href="{{ path('app_ticket_index', {sort: 't.createdAt', direction: 'asc'}) }}">Tout voir</a>
+                </div>
+                {{ ui.ticket_list(oldest, 'Aucun ticket ouvert.') }}
+            </section>
+        </div>
+    </div>
+
+    {# The charts controller styles every Chart.js canvas below (fonts, tooltips, value labels) #}
+    <div class="charts" data-controller="charts" data-action="chartjs:pre-connect->charts#style chartjs:view-value-change->charts#style">
+        <section class="card chart-wide">
+            <div class="card-head">
+                <h2>Créés et résolus</h2>
+                <ul class="legend legend-inline">
+                    <li><span class="swatch is-line" style="--swatch: #2257c4"></span>Créés <strong>{{ activity.created|reduce((sum, n) => sum + n, 0) }}</strong></li>
+                    <li><span class="swatch is-line" style="--swatch: #17784a"></span>Résolus <strong>{{ activity.resolved|reduce((sum, n) => sum + n, 0) }}</strong></li>
+                </ul>
+            </div>
+            <div class="chart-box">{{ render_chart(charts.activity, {'aria-label': 'Tickets créés et résolus par jour sur 30 jours', role: 'img'}) }}</div>
+            <details class="chart-table">
+                <summary>Voir les chiffres</summary>
+                <div class="table-wrap"><table class="table">
+                    <thead><tr><th>Jour</th><th>Créés</th><th>Résolus</th></tr></thead>
+                    <tbody>{% for day, created in activity.created|reverse(true) %}<tr><td>{{ day|date('d/m') }}</td><td>{{ created }}</td><td>{{ activity.resolved[day] }}</td></tr>{% endfor %}</tbody>
+                </table></div>
+            </details>
+        </section>
+
+        <section class="card">
+            <div class="card-head"><h2>Statuts</h2></div>
+            <div class="doughnut">
+                <div class="chart-box is-round">{{ render_chart(charts.status, {'aria-hidden': 'true'}) }}</div>
+                {% set rows = [] %}
+                {% for value, total in by_status %}
+                    {% set status = enum('App\\Enum\\Status').from(value) %}
+                    {% set rows = rows|merge([{label: status.label, color: status.color, value: total}]) %}
+                {% endfor %}
+                {{ ui.legend(rows) }}
+            </div>
+        </section>
+
+        <section class="card chart-wide">
+            <div class="card-head">
+                <h2>Charge par technicien</h2>
+                <ul class="legend legend-inline">
+                    {% for priority in enum('App\\Enum\\Priority').cases %}<li><span class="swatch" style="--swatch: {{ priority.color }}"></span>{{ priority.label }}</li>{% endfor %}
+                </ul>
+            </div>
+            <div class="chart-box">{{ render_chart(charts.workload, {'aria-label': 'Charge de chaque technicien par priorité', role: 'img'}) }}</div>
+            <details class="chart-table">
+                <summary>Voir les chiffres</summary>
+                <div class="table-wrap"><table class="table">
+                    <thead><tr><th>Technicien</th>{% for priority in enum('App\\Enum\\Priority').cases %}<th>{{ priority.label }}</th>{% endfor %}<th>Charge</th></tr></thead>
+                    <tbody>{% for line in workload %}<tr><td>{{ line.technician.firstName }}</td>{% for count in line.counts %}<td>{{ count }}</td>{% endfor %}<td><strong>{{ line.workload }}</strong></td></tr>{% endfor %}</tbody>
+                </table></div>
+                <p class="small muted">Charge = basse × 1 + moyenne × 2 + haute × 3 + urgente × 4.</p>
+            </details>
+        </section>
+
+        <section class="card">
+            <div class="card-head"><h2>Délais (SLA)</h2></div>
+            <div class="doughnut">
+                <div class="chart-box is-round">{{ render_chart(charts.sla, {'aria-hidden': 'true'}) }}</div>
+                {{ ui.legend([{label: 'Respecté', color: '#3e9b6a', value: figures.slaMet}, {label: 'En retard', color: '#d23c3c', value: figures.slaLate}]) }}
+            </div>
+        </section>
+
+        <section class="card chart-half">
+            <div class="card-head"><h2>Tickets ouverts par priorité</h2></div>
+            <div class="chart-box">{{ render_chart(charts.priority, {'aria-label': 'Nombre de tickets ouverts par priorité', role: 'img'}) }}</div>
+        </section>
+
+        <section class="card chart-half">
+            <div class="card-head"><h2>Tous les tickets par catégorie</h2></div>
+            <div class="chart-box">{{ render_chart(charts.category, {'aria-label': 'Nombre de tickets par catégorie', role: 'img'}) }}</div>
+        </section>
+    </div>
+</turbo-frame>
+{% endblock %}
