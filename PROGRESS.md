@@ -101,3 +101,52 @@ Ce fichier explique, phase par phase et avec des mots simples, ce qui a été co
 
 - *`TAKE` et `CONFIRM` ajoutés au voter.* L'énoncé donnait cinq droits. Séparer « travailler sur le ticket » et « confirmer la résolution » rend les règles plus faciles à lire.
 - *Compte désactivé : le message n'apparaît qu'après un mot de passe correct*, pour ne pas révéler quels comptes existent.
+
+---
+
+## Phase 4 — Création, carte d'embarquement, statuts, assignation ✅
+
+**Ce que j'ai fait**
+
+- **Nouveau ticket** : formulaire avec un aperçu de la carte d'embarquement qui se remplit pendant la saisie. La case de la matrice impact × urgence s'allume en direct.
+- **Impression** : après la création, la vraie carte sort d'une fente d'imprimante, puis la page du ticket s'ouvre.
+- **Page du ticket** : carte d'embarquement avec QR code, messages façon chat, historique, boutons d'action.
+- **Workflow** : les 6 transitions, avec leurs règles.
+- **Assignation** : par le responsable, par le technicien (« Prendre en charge »), ou automatique.
+
+**Qui fait quoi dans le code**
+
+| Fichier | Rôle |
+|---|---|
+| `config/packages/workflow.yaml` | Le plan : quels statuts, quelles flèches entre eux |
+| `src/EventSubscriber/TicketWorkflowSubscriber.php` | Les gardes (qui a le droit) et les effets (dates, historique) |
+| `src/Service/TicketTransitioner.php` | La seule porte pour changer un statut. Exige un commentaire si besoin |
+| `src/Service/TicketCreator.php` | Priorité, délai, numéro, première ligne d'historique |
+| `src/Service/TicketAssigner.php` | Donne un ticket à un technicien |
+| `src/Service/AutoAssigner.php` | Choisit le meilleur technicien |
+| `src/Controller/TicketActionController.php` | Les routes. Elles répondent en JSON ou par une redirection |
+| `templates/components/_boarding_pass.html.twig` | La carte d'embarquement |
+
+**L'assignation automatique, à expliquer à l'oral**
+
+1. On calcule la **charge** de chaque technicien : la somme des priorités de ses tickets ouverts (URGENTE = 4, HAUTE = 3, MOYENNE = 2, BASSE = 1).
+2. On retire **3 points** si la catégorie du ticket est une de ses spécialités.
+3. Le plus petit score gagne. À égalité, c'est celui qui a reçu un ticket il y a le plus longtemps.
+4. Les absents ne sont jamais choisis.
+5. L'historique garde l'explication : « Assigné automatiquement à Thomas Girard (charge : 14, spécialité : oui) ».
+
+**Comment tester**
+
+1. Se connecter en `user1`, créer un ticket, regarder l'aperçu changer.
+2. Se connecter en `admin`, ouvrir le ticket, cliquer « Assigner automatiquement », « Démarrer », puis « Résoudre… ».
+3. Le talon se déchire et le tampon RÉSOLU apparaît.
+4. Se reconnecter en `user1` et cliquer « Confirmer et fermer ».
+
+**Décisions prises**
+
+- *Bonus de spécialité = 3 points*, soit un ticket de priorité haute. Assez pour préférer le spécialiste, pas assez pour le noyer.
+- *Verrou sur la numérotation* (`symfony/lock`) : deux personnes qui créent un ticket au même instant reçoivent deux numéros différents.
+- *La matrice est écrite une seule fois, en PHP.* Le JavaScript la reçoit : l'aperçu ne peut pas se tromper.
+- *« Prendre en charge » assigne sans démarrer.* Le technicien clique ensuite sur « Démarrer » : l'heure de première réponse est exacte.
+- *Tout marche sans JavaScript* : chaque bouton est un vrai formulaire.
+- *Une page de modification* a été ajoutée. Une priorité imposée par le responsable n'est pas écrasée.
