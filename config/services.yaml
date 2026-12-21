@@ -23,3 +23,17 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+    # Mercure hub (optional, see src/Mercure). Never wait more than 2 seconds for it
+    app.mercure_client:
+        class: Symfony\Contracts\HttpClient\HttpClientInterface
+        factory: ['@http_client', 'withOptions']
+        arguments: [{ timeout: 2, max_duration: 2 }]
+
+    Symfony\Component\Mercure\HubInterface:
+        class: Symfony\Component\Mercure\Hub
+        arguments:
+            $url: '%env(MERCURE_URL)%'
+            $jwtProvider: '@App\Mercure\HubToken'
+            $httpClient: '@app.mercure_client'
+            $protocolVersion: !php/enum Symfony\Component\Mercure\ProtocolVersion::Legacy # hub 0.x
