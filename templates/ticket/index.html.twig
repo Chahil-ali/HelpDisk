@@ -52,7 +52,7 @@
         </div>
     {% else %}
         <div class="table-wrap">
-            <table class="table">
+            <table class="table table-cards">
                 <thead>
                     <tr>
                         {% for label, field in {'Référence': 't.reference', 'Titre': 't.title', 'Priorité': 't.priority', 'Statut': 't.status', 'Catégorie': 'category.name', 'Service': 'department.name', 'Technicien': 'technician.firstName', 'Créé': 't.createdAt', 'Délai': 't.dueAt'} %}
@@ -65,17 +65,17 @@
                     <tr>
                         <td class="mono nowrap">{{ ticket.reference }}</td>
                         <td class="cell-title"><a href="{{ path('app_ticket_show', {id: ticket.id}) }}">{{ ticket.title }}</a></td>
-                        <td><span class="tag tag-prio prio-{{ ticket.priority.value }}">{{ ticket.priority.label }}</span></td>
-                        <td><span class="tag tag-status status-{{ ticket.status.value }}">{{ ticket.status.label }}</span></td>
-                        <td>{{ ticket.category.name }}</td>
-                        <td>{{ ticket.department.name }}</td>
-                        <td class="nowrap">
+                        <td data-label="Priorité"><span class="tag tag-prio prio-{{ ticket.priority.value }}">{{ ticket.priority.label }}</span></td>
+                        <td data-label="Statut"><span class="tag tag-status status-{{ ticket.status.value }}">{{ ticket.status.label }}</span></td>
+                        <td data-label="Catégorie">{{ ticket.category.name }}</td>
+                        <td data-label="Service">{{ ticket.department.name }}</td>
+                        <td data-label="Technicien" class="nowrap">
                             {% if ticket.assignedTo %}
                                 <span class="person"><span class="avatar" style="--avatar: {{ ticket.assignedTo.avatarColor }}" aria-hidden="true">{{ ticket.assignedTo.initials }}</span>{{ ticket.assignedTo.firstName }}</span>
                             {% else %}<span class="muted">Non assigné</span>{% endif %}
                         </td>
-                        <td class="nowrap muted" title="{{ ticket.createdAt|date_fr }}">{{ ticket.createdAt|ago }}</td>
-                        <td><span class="sla{{ ticket.isOverdue ? ' is-late' }}{{ ticket.resolvedAt ? ' is-met' }}">{{ sla_text(ticket) }}</span></td>
+                        <td data-label="Créé" class="nowrap muted" title="{{ ticket.createdAt|date_fr }}">{{ ticket.createdAt|ago }}</td>
+                        <td data-label="Délai"><span class="sla{{ ticket.isOverdue ? ' is-late' }}{{ ticket.resolvedAt ? ' is-met' }}">{{ sla_text(ticket) }}</span></td>
                     </tr>
                 {% endfor %}
                 </tbody>

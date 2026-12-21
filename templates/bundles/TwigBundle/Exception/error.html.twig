@@ -1,0 +1,18 @@
+{# All error pages in production. error404 and error403 only replace the texts. #}
+{% extends 'base.html.twig' %}
+{% block title %}{{ block('heading') }} – HelpDesk{% endblock %}
+{% block body %}
+<main class="error-page" id="main">
+    <svg viewBox="0 0 600 120" fill="none" aria-hidden="true">
+        <path d="M0 60H360" stroke="#0e5c66" stroke-width="12"/>
+        <path d="M372 60H600" stroke="#c9d1d9" stroke-width="12" stroke-dasharray="2 20" stroke-linecap="round"/>
+        <circle cx="120" cy="60" r="15" fill="#ffffff" stroke="#0e5c66" stroke-width="8"/>
+        <circle cx="360" cy="60" r="22" fill="#ffffff" stroke="#c93535" stroke-width="10"/>
+        <path d="m351 51 18 18m0-18-18 18" stroke="#c93535" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+    <p class="error-code mono">Erreur {{ status_code }}</p>
+    <h1>{% block heading %}Trafic interrompu{% endblock %}</h1>
+    <p>{% block explanation %}Le serveur a rencontré un problème. Réessayez dans quelques instants. Si cela continue, prévenez le responsable du support.{% endblock %}</p>
+    <a class="btn btn-primary" href="{{ path('app_home') }}">Retour à l’accueil</a>
+</main>
+{% endblock %}
