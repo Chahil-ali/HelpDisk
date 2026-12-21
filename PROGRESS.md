@@ -348,3 +348,65 @@ Le JavaScript ne décide de rien. Il appelle la même route que les boutons (`/t
 - *Une panne de Mercure ne bloque jamais le travail* : le ticket est déjà enregistré. C'est vérifié par un test.
 
 **Ce qui a été vérifié, et ce qui ne l'a pas été** : j'ai testé avec deux navigateurs et un petit serveur que j'ai écrit pour imiter Mercure (même format de messages, clé contrôlée). Je n'ai pas lancé le vrai serveur Mercure. Si vous voulez le montrer pendant la présentation, essayez-le avant.
+
+---
+
+## Phase 12 — Vérification finale ✅
+
+**Ce que j'ai vérifié**
+
+- Installation complète dans un dossier neuf, en suivant seulement le README.
+- Base de données effacée, recréée, puis remplie avec les données de démonstration.
+- 66 tests automatiques : tous réussis.
+- La vie complète d'un ticket avec trois comptes : créer, assigner, démarrer, mettre en attente, reprendre, résoudre, rouvrir, résoudre, fermer. Elle fonctionne aussi **sans JavaScript**.
+- Les pages autorisées et interdites pour chaque rôle.
+- Le bâtiment en 3D, puis le plan 2D quand la 3D est impossible ou les animations réduites.
+- Toutes les pages à la largeur d'un téléphone.
+
+### Liste des fonctionnalités
+
+| | Fonctionnalité | Où la voir |
+|---|---|---|
+| ✅ | Connexion avec 3 rôles, nombre d'essais limité | `/login` |
+| ✅ | Menu différent selon le rôle | Barre de gauche |
+| ✅ | Création d'un ticket avec aperçu en direct et impression | *Nouveau ticket* |
+| ✅ | Priorité calculée (impact × urgence) et délai | *Nouveau ticket* |
+| ✅ | Changement de priorité par le responsable | Page d'un ticket |
+| ✅ | Carte d'embarquement avec QR code | Page d'un ticket |
+| ✅ | Messages et notes internes | Page d'un ticket |
+| ✅ | Historique complet | Page d'un ticket |
+| ✅ | Statuts protégés par le workflow | Page d'un ticket, métro |
+| ✅ | Assignation manuelle, « Prendre en charge » et automatique | Page d'un ticket, métro |
+| ✅ | Assigner tous les nouveaux tickets | *Ligne de métro* (responsable) |
+| ✅ | Ligne de métro avec glisser-déposer et menu | *Ligne de métro* |
+| ✅ | Une ligne par technicien | *Ligne de métro* |
+| ✅ | Recherche, filtres, tri, pages et export CSV | *Tous les tickets* |
+| ✅ | Tableau de bord, graphiques et radar des retards | *Tableau de bord* |
+| ✅ | Bâtiment 3D avec techniciens qui marchent | *Bâtiment 3D*, *Tableau de bord* |
+| ✅ | Plan 2D | *Bâtiment 3D → Plan 2D* |
+| ✅ | Administration : utilisateurs, services, catégories | *Administration* |
+| ✅ | Mise à jour toutes les 30 secondes | Métro, tableau de bord, bâtiment |
+| ✅ | Mise à jour instantanée avec Mercure (en option) | README, section 7 |
+| ✅ | Pages d'erreur en français | `/_error/404`, `/_error/403` |
+| ✅ | Téléphone, clavier, animations réduites | Partout |
+
+### Ce qu'il faut savoir
+
+- **MySQL de XAMPP était arrêté pendant le développement.** J'ai utilisé une base MariaDB temporaire de la même version (10.4.32). Votre base `helpdesk` n'existe donc pas encore : les commandes ci-dessous la créent.
+- **Le vrai serveur Mercure n'a pas été lancé** (voir la phase 11). Sans lui, tout fonctionne avec la mise à jour toutes les 30 secondes.
+- **Le QR code** contient l'adresse du site. Avec `127.0.0.1`, un téléphone ne peut pas l'ouvrir : voir le README, section 8.
+
+### Commandes pour lancer le projet
+
+Démarrez MySQL dans XAMPP, puis :
+
+```bash
+composer install
+php bin/console doctrine:database:create --if-not-exists
+php bin/console doctrine:migrations:migrate -n
+php bin/console doctrine:fixtures:load -n
+php bin/console asset-map:compile
+symfony serve
+```
+
+Ouvrez <http://127.0.0.1:8000> et connectez-vous avec `admin@helpdesk.test` / `password`.
