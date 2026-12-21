@@ -1,0 +1,7 @@
+{% set route = app.current_route|default('') %}
+<nav class="switch admin-tabs" aria-label="Administration">
+    {% for target, label in {user: 'Utilisateurs', department: 'Services', category: 'Catégories'} %}
+        {% set list = {user: 'app_admin_users', department: 'app_admin_departments', category: 'app_admin_categories'}[target] %}
+        <a href="{{ path(list) }}" aria-current="{{ route == list or route starts with 'app_admin_' ~ target ~ '_' ? 'true' : 'false' }}">{{ label }}</a>
+    {% endfor %}
+</nav>

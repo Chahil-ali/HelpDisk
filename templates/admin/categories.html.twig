@@ -1,0 +1,27 @@
+{% extends 'layout.html.twig' %}
+{% import '_icons.html.twig' as icons %}
+{% block title %}Catégories – HelpDesk{% endblock %}
+{% block content %}
+<header class="page-head">
+    <h1>Administration</h1>
+    <a class="btn btn-primary" href="{{ path('app_admin_category_new') }}">{{ icons.icon('plus') }} Nouvelle catégorie</a>
+</header>
+{{ include('admin/_tabs.html.twig') }}
+<p class="muted admin-note">Les catégories servent aussi de spécialités pour les techniciens.</p>
+<div class="table-wrap">
+    <table class="table table-cards">
+        <thead><tr><th>Icône</th><th>Nom</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+        {% for category in categories %}
+            <tr>
+                <td class="admin-emoji">{{ category.icon }}</td>
+                <td><strong>{{ category.name }}</strong></td>
+                <td><a class="btn btn-small" href="{{ path('app_admin_category_edit', {id: category.id}) }}">{{ icons.icon('edit') }} Modifier<span class="sr-only"> {{ category.name }}</span></a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="3">Aucune catégorie. Il en faut au moins une pour créer un ticket.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -13,6 +13,7 @@
         {{ _self.link(route, 'app_ticket_index', is_granted('ROLE_TECH') ? 'Tous les tickets' : 'Mes tickets') }}
         {{ _self.link(route, 'app_ticket_new', 'Nouveau ticket') }}
         {{ _self.link(route, 'app_building', 'Bâtiment 3D') }}
+        {% if is_granted('ROLE_ADMIN') %}{{ _self.link(route, 'app_admin_users', 'Administration', 'app_admin_') }}{% endif %}
     </nav>
 
     <div class="account">

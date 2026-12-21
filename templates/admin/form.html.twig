@@ -1,0 +1,28 @@
+{# Simple form shared by departments and categories. user_form.html.twig replaces the "fields" block. #}
+{% extends 'layout.html.twig' %}
+{% import '_icons.html.twig' as icons %}
+{% block title %}{{ title }} – HelpDesk{% endblock %}
+{% block content %}
+<header class="page-head">
+    <div>
+        <a class="small back-link" href="{{ path(list_route) }}">{{ icons.icon('back') }} Retour à la liste</a>
+        <h1>{{ title }}</h1>
+    </div>
+</header>
+<div class="card admin-form">
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {% block fields %}{{ form_rest(form) }}{% endblock %}
+        <div class="row">
+            <button class="btn btn-primary" type="submit">Enregistrer</button>
+            <a class="btn btn-ghost" href="{{ path(list_route) }}">Annuler</a>
+        </div>
+    {{ form_end(form) }}
+</div>
+{% if delete_url %}
+    <form class="admin-delete" method="post" action="{{ delete_url }}" data-turbo-confirm="Supprimer définitivement ? Cette action ne peut pas être annulée.">
+        <input type="hidden" name="_token" value="{{ csrf_token('admin-delete') }}">
+        <button class="btn btn-danger" type="submit">{{ icons.icon('trash') }} Supprimer</button>
+    </form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'layout.html.twig' %}
+{% import '_icons.html.twig' as icons %}
+{% block title %}Services – HelpDesk{% endblock %}
+{% block content %}
+<header class="page-head">
+    <h1>Administration</h1>
+    <a class="btn btn-primary" href="{{ path('app_admin_department_new') }}">{{ icons.icon('plus') }} Nouveau service</a>
+</header>
+{{ include('admin/_tabs.html.twig') }}
+<p class="muted admin-note">Chaque service occupe un étage du bâtiment 3D.</p>
+<div class="table-wrap">
+    <table class="table table-cards">
+        <thead><tr><th>Étage</th><th>Nom</th><th>Bureaux</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+        {% for department in departments %}
+            <tr>
+                <td data-label="Étage">{{ department.floorLabel }}</td>
+                <td><strong>{{ department.name }}</strong></td>
+                <td data-label="Bureaux">{{ department.desks }}</td>
+                <td><a class="btn btn-small" href="{{ path('app_admin_department_edit', {id: department.id}) }}">{{ icons.icon('edit') }} Modifier<span class="sr-only"> {{ department.name }}</span></a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">Aucun service. Créez le premier pour construire le bâtiment.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

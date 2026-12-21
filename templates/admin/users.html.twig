@@ -1,0 +1,29 @@
+{% extends 'layout.html.twig' %}
+{% import '_icons.html.twig' as icons %}
+{% block title %}Utilisateurs – HelpDesk{% endblock %}
+{% block content %}
+<header class="page-head">
+    <h1>Administration</h1>
+    <a class="btn btn-primary" href="{{ path('app_admin_user_new') }}">{{ icons.icon('plus') }} Nouvel utilisateur</a>
+</header>
+{{ include('admin/_tabs.html.twig') }}
+<div class="table-wrap">
+    <table class="table table-cards">
+        <thead><tr><th>Nom</th><th>Rôle</th><th>Service</th><th>Spécialités</th><th>Charge</th><th>État</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+        {% for user in users %}
+            <tr{% if not user.isActive %} class="is-off"{% endif %}>
+                <td><span class="person"><span class="avatar" style="--avatar: {{ user.avatarColor }}" aria-hidden="true">{{ user.initials }}</span>
+                    <span><strong>{{ user.fullName }}</strong><br><span class="small muted">{{ user.email }}</span></span></span></td>
+                <td data-label="Rôle">{{ user.roleLabel }}</td>
+                <td data-label="Service">{{ user.department.name|default('–') }}</td>
+                <td data-label="Spécialités">{{ user.specialties|map(c => c.name)|join(', ')|default('–') }}</td>
+                <td data-label="Charge">{{ user.isTechnician ? workloads[user.id]|default(0) : '–' }}</td>
+                <td data-label="État">{{ not user.isActive ? 'Désactivé' : (user.isAvailable ? 'Actif' : 'Absent') }}</td>
+                <td><a class="btn btn-small" href="{{ path('app_admin_user_edit', {id: user.id}) }}">{{ icons.icon('edit') }} Modifier<span class="sr-only"> {{ user.fullName }}</span></a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

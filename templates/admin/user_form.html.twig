@@ -1,0 +1,23 @@
+{% extends 'admin/form.html.twig' %}
+{% block fields %}
+<div data-controller="user-form">
+    <div class="form-grid">
+        {{ form_row(form.firstName, {attr: {'data-user-form-target': 'first', 'data-action': 'input->user-form#preview'}}) }}
+        {{ form_row(form.lastName, {attr: {'data-user-form-target': 'last', 'data-action': 'input->user-form#preview'}}) }}
+        {{ form_row(form.email) }}
+        {{ form_row(form.plainPassword) }}
+        {{ form_row(form.department) }}
+        {{ form_row(form.mainRole, {attr: {'data-user-form-target': 'role', 'data-action': 'change->user-form#toggle'}}) }}
+    </div>
+    <div class="admin-color">
+        <span class="avatar" data-user-form-target="avatar" aria-hidden="true" style="--avatar: {{ form.vars.data.avatarColor }}">{{ form.vars.data.initials }}</span>
+        {{ form_row(form.avatarColor, {attr: {'data-user-form-target': 'color', 'data-action': 'input->user-form#preview'}}) }}
+    </div>
+    {# Hidden by JavaScript for the other roles #}
+    <div data-user-form-target="technician">
+        {{ form_row(form.specialties) }}
+        {{ form_row(form.isAvailable) }}
+    </div>
+    {{ form_row(form.isActive) }}
+</div>
+{% endblock %}
