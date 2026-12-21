@@ -212,3 +212,35 @@ Le JavaScript ne décide de rien. Il appelle la même route que les boutons (`/t
 - *La station « Fermé » montre les 8 derniers tickets* avec un lien vers la liste complète.
 - *Le menu d'un wagon est chargé quand on l'ouvre* : la page est beaucoup plus rapide.
 - *`php.ini` à la racine* : lu par `symfony serve` pour ce projet seulement. Il active OPcache, et une page passe d'environ 0,7 s à 0,26 s sur cet ordinateur.
+
+---
+
+## Phase 7 — Tableau de bord ✅
+
+**Ce que j'ai fait**
+
+- `/dashboard` (technicien et responsable ; un employé reçoit une erreur 403).
+- 6 chiffres clés qui comptent jusqu'à leur valeur.
+- Un radar : chaque point est un ticket ouvert. Centre = récent, bord = ancien, taille et couleur = priorité, anneau rouge = en retard. On survole pour lire la référence, on clique pour ouvrir.
+- Deux listes : les tickets urgents à assigner, et les tickets ouverts depuis le plus longtemps.
+- 6 graphiques : statuts, priorités, catégories, charge par technicien, créés/résolus sur 30 jours, délais respectés.
+- Mise à jour automatique toutes les 30 secondes, sans recharger la page.
+
+**Fichiers importants**
+
+- `src/Service/DashboardStats.php` : calcule les nombres. `src/Service/DashboardCharts.php` : en fait des graphiques.
+- `assets/controllers/radar_controller.js` : dessine le radar sur un `<canvas>`.
+- `assets/controllers/charts_controller.js` : style commun des graphiques.
+
+**Comment ça marche**
+
+- Les comptages sont faits par la base de données (`COUNT`, `GROUP BY`). Un test vérifie que le nombre de requêtes n'augmente pas quand il y a plus de tickets.
+- La page est dans un Turbo Frame en mode « morph » : Turbo compare l'ancien et le nouveau HTML et ne change que les différences. Le radar continue donc de tourner pendant la mise à jour.
+
+**Comment tester** : se connecter en responsable, laisser `/dashboard` ouvert, changer un ticket dans un autre onglet et attendre 30 secondes.
+
+**Décisions prises**
+
+- *Les moyennes portent sur 30 jours* : c'est plus utile qu'une moyenne depuis toujours.
+- *La durée moyenne est calculée en PHP* : chaque base de données a sa propre fonction pour soustraire des dates, et les tests utilisent SQLite.
+- *Chaque graphique affiche aussi ses nombres* : les couleurs de priorité (vert, jaune, orange, rouge) sont difficiles à distinguer pour une personne daltonienne.
