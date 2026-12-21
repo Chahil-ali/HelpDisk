@@ -54,7 +54,7 @@
             </div>
         </form>
         {% if ticket.status.value == 'NOUVEAU' and not ticket.assignedTo %}
-            <form method="post" action="{{ path('app_ticket_auto_assign', {id: ticket.id}) }}">
+            <form method="post" action="{{ path('app_ticket_auto_assign', {id: ticket.id}) }}" data-controller="auto-assign" data-action="auto-assign#run" data-auto-assign-reload-value="true">
                 <input type="hidden" name="_token" value="{{ token }}">
                 <button class="btn btn-block" type="submit">{{ icons.icon('bolt') }} Assigner automatiquement</button>
             </form>
